@@ -22,6 +22,7 @@ public interface IPaymentStore
 {
     Task<Payment?> FindByKeyAsync(string ownerId, string key, CancellationToken cancellationToken);
     Task<Payment?> FindOwnedAsync(string ownerId, Guid paymentId, CancellationToken cancellationToken);
+    Task<Payment?> FindLatestOwnedAsync(string ownerId, CancellationToken cancellationToken);
     Task<ReservationResult> TryReserveAsync(Payment payment, Checkout checkout, CancellationToken cancellationToken);
     Task<Checkout?> FindCheckoutAsync(string ownerId, Guid checkoutId, CancellationToken cancellationToken);
     Task<PaymentQuote?> FindQuoteAsync(Guid checkoutId, Guid quoteId, CancellationToken cancellationToken);

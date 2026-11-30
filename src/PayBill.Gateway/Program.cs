@@ -26,7 +26,7 @@ builder.Services.AddReverseProxy().LoadFromMemory(
         Route("checkouts", "payments", "/checkouts/{**path}"),
         Route("provider-webhook", "webhooks", "/webhooks/payment-provider"),
         ..(builder.Environment.IsDevelopment()
-            ? new[] { Route("demo-token", "payments", "/_dev/tokens/{identity}"), Route("demo-provider", "webhooks", "/webhooks/demo") }
+            ? new[] { Route("demo-token", "payments", "/_dev/tokens/{identity}"), Route("demo-session", "payments", "/_dev/session/{identity}"), Route("demo-provider", "webhooks", "/webhooks/demo") }
             : []),
         Route("operations", "operations", "/operations/{**path}"),
         Route("web", "web", "/{**path}") with { Order = 100 }

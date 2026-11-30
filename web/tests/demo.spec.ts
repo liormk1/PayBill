@@ -2,6 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function begin(page: Page, options: { slow?: boolean; currency?: string } = {}) {
   await page.goto("/");
+  await page.getByRole("button", { name: "כניסה כלקוח א׳" }).click();
+  await expect(page.getByRole("button", { name: "חשבון דמו חדש" })).toBeVisible();
+  const startNew = page.getByRole("button", { name: "התחלת Checkout חדש" });
+  if (await startNew.isVisible()) await startNew.click();
   await page.getByRole("button", { name: options.slow ? "Timeout בעדכון הליבה" : "חשבון דמו חדש" }).click();
   const bill = await page.getByLabel("מזהה חשבון").inputValue();
   if (options.currency) await page.getByLabel("מטבע לחיוב").selectOption(options.currency);
@@ -19,27 +23,56 @@ test("checkout completes through the signed provider demo", async ({ page }) => 
   await expect(page.getByText("הושלם", { exact: true })).toBeVisible();
 });
 
-test("restores the active payment with a loader and pulls an externally updated status", async ({ page }) => {
+test("resumes the same payment after closing or opening tabs and protects it from other sessions", async ({ page, browser, baseURL }) => {
   await begin(page);
   const paymentId = await page.locator(".payment-reference bdi").innerText();
-  await page.waitForFunction(id => sessionStorage.getItem("paybill.checkout.v1")?.includes(id), paymentId);
+  const otherTab = await page.context().newPage();
+  await otherTab.goto("/");
+  await expect(otherTab.locator(".payment-reference bdi")).toHaveText(paymentId);
+  await page.close();
+  await otherTab.close();
+
+  const reopened = await page.context().newPage();
   let release!: () => void;
   const wait = new Promise<void>(resolve => { release = resolve; });
-  await page.route(`**/api/paybill/payments/${paymentId}`, async route => { await wait; await route.continue(); }, { times: 1 });
-  await page.reload();
-  await expect(page.getByText("משחזרים את התשלום מהשרת…")).toBeVisible();
-  await expect(page.getByRole("button", { name: "רענון סטטוס" })).toHaveCount(0);
+  await reopened.route("**/api/paybill/payments/current", async route => { await wait; await route.continue(); }, { times: 1 });
+  await reopened.goto("/");
+  await expect(reopened.getByText("משחזרים את התשלום מהשרת…")).toBeVisible();
+  await expect(reopened.getByRole("button", { name: "רענון סטטוס" })).toHaveCount(0);
   release();
-  await expect(page.getByText("ממתין לספק", { exact: true })).toBeVisible();
-  const auth = await page.request.post("/_dev/tokens/customer-a");
+  await expect(reopened.locator(".payment-reference bdi")).toHaveText(paymentId);
+  await expect(reopened.getByText("ממתין לספק", { exact: true })).toBeVisible();
+
+  const isolated = await browser.newContext({ baseURL });
+  try {
+    const visitor = await isolated.newPage();
+    await visitor.goto("/");
+    await expect(visitor.getByRole("button", { name: "כניסה כלקוח ב׳" })).toBeVisible();
+    expect((await visitor.request.get("/payments/current")).status()).toBe(401);
+    await visitor.getByRole("button", { name: "כניסה כלקוח ב׳" }).click();
+    await expect(visitor.getByRole("button", { name: "התנתקות" })).toBeVisible();
+    await expect(visitor.getByText(paymentId, { exact: true })).toHaveCount(0);
+    expect((await visitor.request.get(`/payments/${paymentId}`)).status()).toBe(404);
+  } finally {
+    await isolated.close();
+  }
+
+  await reopened.bringToFront();
+  const auth = await reopened.request.post("/_dev/tokens/customer-a");
   const { accessToken } = await auth.json();
-  const outcome = await page.request.post("/webhooks/demo", {
+  const outcome = await reopened.request.post("/webhooks/demo", {
     headers: { Authorization: `Bearer ${accessToken}` },
     data: { paymentId, outcome: "charged" },
   });
   expect(outcome.ok()).toBeTruthy();
-  await expect(page.getByText("הושלם", { exact: true })).toBeVisible();
-  await expect(page.getByText("הסטטוס מתעדכן אוטומטית")).toHaveCount(0);
+  await expect(reopened.getByText("הושלם", { exact: true })).toBeVisible();
+  await expect(reopened.getByText("הסטטוס מתעדכן אוטומטית")).toHaveCount(0);
+  const simultaneous = await reopened.context().newPage();
+  await simultaneous.goto("/");
+  await expect(simultaneous.locator(".payment-reference bdi")).toHaveText(paymentId);
+  await simultaneous.getByRole("button", { name: "התנתקות" }).click();
+  await expect(reopened.getByRole("button", { name: "כניסה כלקוח א׳" })).toBeVisible();
+  await expect(reopened.getByText(paymentId, { exact: true })).toHaveCount(0);
 });
 
 test("core acknowledgement timeout appears in operations audit", async ({ page }) => {

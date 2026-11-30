@@ -13,6 +13,10 @@ public sealed class PostgresPaymentStore(PaymentDbContext db) : IPaymentStore
     public Task<Payment?> FindOwnedAsync(string ownerId, Guid paymentId, CancellationToken ct) =>
         db.Payments.AsNoTracking().SingleOrDefaultAsync(p => p.OwnerId == ownerId && p.Id == paymentId, ct);
 
+    public Task<Payment?> FindLatestOwnedAsync(string ownerId, CancellationToken ct) =>
+        db.Payments.AsNoTracking().Where(p => p.OwnerId == ownerId)
+            .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).FirstOrDefaultAsync(ct);
+
     public Task<Checkout?> FindCheckoutAsync(string ownerId, Guid checkoutId, CancellationToken ct) =>
         db.Checkouts.AsNoTracking().SingleOrDefaultAsync(c => c.Id == checkoutId && c.OwnerId == ownerId, ct);
 

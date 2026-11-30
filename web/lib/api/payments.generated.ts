@@ -162,6 +162,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrentPaymentResponse"];
+                    };
+                };
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/checkouts": {
         parameters: {
             query?: never;
@@ -245,8 +294,22 @@ export interface components {
         AnonymousTypeOfstring: {
             service: null | string;
         };
+        CheckoutResumeDetails: {
+            /** Format: uuid */
+            id: string;
+            billId: string;
+            /** Format: int64 */
+            billAmountMinor: number | string;
+            billCurrency: string;
+        };
         CreateCheckoutRequest: {
             billId: string;
+        };
+        CurrentPaymentResponse: {
+            payment: components["schemas"]["PaymentResponse"];
+            checkout: null | components["schemas"]["CheckoutResumeDetails"];
+            quote: null | components["schemas"]["QuoteResumeDetails"];
+            instrument: string;
         };
         HttpValidationProblemDetails: {
             type?: null | string;
@@ -285,6 +348,20 @@ export interface components {
         };
         QuoteRequest: {
             currency: string;
+        };
+        QuoteResumeDetails: {
+            /** Format: uuid */
+            id: string;
+            currency: string;
+            /** Format: int64 */
+            amountMinor: number | string;
+            /** Format: double */
+            baseRate: number | string;
+            /** Format: double */
+            margin: number | string;
+            rounding: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         StartPaymentRequest: {
             billId: string;

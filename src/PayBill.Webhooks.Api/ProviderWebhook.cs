@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using PayBill.Contracts;
+using PayBill.ServiceDefaults;
 
 namespace PayBill.Webhooks.Api;
 
@@ -71,7 +72,11 @@ internal static class ProviderWebhook
         if (string.IsNullOrEmpty(secret))
             return Results.StatusCode(503);
         using var lookup = new HttpRequestMessage(HttpMethod.Get, $"/payments/{request.PaymentId}");
-        lookup.Headers.TryAddWithoutValidation("Authorization", context.Request.Headers.Authorization.ToString());
+        var authorization = context.Request.Headers.Authorization.ToString();
+        if (string.IsNullOrEmpty(authorization) &&
+            context.Request.Cookies[PaymentAuthentication.DemoSessionCookie] is { Length: > 0 } cookie)
+            authorization = $"Bearer {cookie}";
+        lookup.Headers.TryAddWithoutValidation("Authorization", authorization);
         using var paymentResponse = await clients.CreateClient("payments").SendAsync(lookup, ct);
         if (!paymentResponse.IsSuccessStatusCode)
             return Results.StatusCode((int)paymentResponse.StatusCode);

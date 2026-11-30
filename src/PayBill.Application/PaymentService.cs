@@ -23,6 +23,19 @@ public sealed class PaymentService(IPaymentStore store, ILegacyBillReader bills,
     public Task<Payment?> FindAsync(string ownerId, Guid paymentId, CancellationToken ct) =>
         store.FindOwnedAsync(ownerId, paymentId, ct);
 
+    public async Task<(Payment Payment, Checkout? Checkout, PaymentQuote? Quote)?> FindCurrentAsync(
+        string ownerId, CancellationToken ct)
+    {
+        var payment = await store.FindLatestOwnedAsync(ownerId, ct);
+        if (payment is null) return null;
+
+        var checkout = await store.FindCheckoutAsync(ownerId, payment.CheckoutId, ct);
+        var quote = checkout is not null && payment.QuoteId is { } quoteId
+            ? await store.FindQuoteAsync(checkout.Id, quoteId, ct)
+            : null;
+        return (payment, checkout, quote);
+    }
+
     public async Task<StartPaymentResult> StartAsync(StartPayment request, CancellationToken ct)
     {
         var existing = await store.FindByKeyAsync(request.OwnerId, request.IdempotencyKey, ct);

@@ -16,6 +16,7 @@ internal static partial class PaymentEndpoints
         routes.MapPost("", StartAsync).Produces<PaymentResponse>(202).Produces<PaymentResponse>()
             .ProducesValidationProblem().ProducesProblem(409).ProducesProblem(503);
         routes.MapGet("/{id:guid}", ReadAsync).Produces<PaymentResponse>().ProducesProblem(404);
+        routes.MapGet("/current", CurrentAsync).Produces<CurrentPaymentResponse>().Produces(204).Produces(401);
     }
 
     private static async Task<IResult> StartAsync(ClaimsPrincipal user,
@@ -54,6 +55,19 @@ internal static partial class PaymentEndpoints
         return payment is null
             ? Results.Problem(statusCode: 404, title: "Payment not found")
             : Results.Ok(payment.Adapt<PaymentResponse>());
+    }
+
+    private static async Task<IResult> CurrentAsync(ClaimsPrincipal user, HttpResponse response, PaymentService payments,
+        CancellationToken ct)
+    {
+        response.Headers.CacheControl = "no-store";
+        var current = await payments.FindCurrentAsync(user.FindFirstValue("sub")!, ct);
+        if (current is not { } result)
+            return Results.NoContent();
+
+        return Results.Ok(new CurrentPaymentResponse(result.Payment.Adapt<PaymentResponse>(),
+            result.Checkout?.Adapt<CheckoutResumeDetails>(), result.Quote?.Adapt<QuoteResumeDetails>(),
+            result.Payment.InstrumentId));
     }
 
     private static IResult Failure(StartPaymentFailure? error) => error switch

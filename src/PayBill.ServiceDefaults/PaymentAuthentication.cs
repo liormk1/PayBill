@@ -16,6 +16,8 @@ public static class PaymentAuthentication
 {
     private const string DemoIssuer = "paybill-demo";
     private const string DemoAudience = "paybill-api";
+    public const string DemoSessionCookie = "paybill-demo-session";
+    private static readonly TimeSpan DemoSessionLifetime = TimeSpan.FromHours(1);
 
     public static void AddPaymentAuthentication(this WebApplicationBuilder builder)
     {
@@ -38,6 +40,15 @@ public static class PaymentAuthentication
                     RoleClaimType = "role",
                     ValidateIssuerSigningKey = true,
                     ClockSkew = TimeSpan.FromSeconds(10)
+                };
+                options.Events = new()
+                {
+                    OnMessageReceived = context =>
+                    {
+                        if (string.IsNullOrEmpty(context.Request.Headers.Authorization))
+                            context.Token = context.Request.Cookies[DemoSessionCookie];
+                        return Task.CompletedTask;
+                    }
                 };
                 return;
             }
@@ -71,15 +82,49 @@ public static class PaymentAuthentication
             if (identity is not ("customer-a" or "customer-b" or "operator"))
                 return Results.NotFound();
 
-            List<Claim> claims = [new("sub", identity)];
-            if (identity == "operator")
-                claims.Add(new("role", "PaymentsOperator"));
-            var token = new JwtSecurityToken(DemoIssuer, DemoAudience, claims,
-                expires: DateTime.UtcNow.AddHours(1),
-                signingCredentials: new(SigningKey(app.Configuration), SecurityAlgorithms.HmacSha256));
-            return Results.Ok(new { accessToken = new JwtSecurityTokenHandler().WriteToken(token) });
+            return Results.Ok(new { accessToken = IssueDemoToken(identity, app.Configuration) });
+        }).ExcludeFromDescription();
+
+        app.MapPost("/_dev/session/{identity}", (string identity, HttpContext context) =>
+        {
+            if (!context.Request.HasJsonContentType()) return Results.StatusCode(415);
+            if (identity is not ("customer-a" or "customer-b")) return Results.NotFound();
+
+            context.Response.Headers.CacheControl = "no-store";
+            context.Response.Cookies.Append(DemoSessionCookie, IssueDemoToken(identity, app.Configuration),
+                DemoCookieOptions(context));
+            return Results.NoContent();
+        }).ExcludeFromDescription();
+
+        app.MapPost("/_dev/session/sign-out", (HttpContext context) =>
+        {
+            if (!context.Request.HasJsonContentType()) return Results.StatusCode(415);
+
+            context.Response.Headers.CacheControl = "no-store";
+            context.Response.Cookies.Delete(DemoSessionCookie, DemoCookieOptions(context));
+            return Results.NoContent();
         }).ExcludeFromDescription();
     }
+
+    private static string IssueDemoToken(string identity, IConfiguration configuration)
+    {
+        List<Claim> claims = [new("sub", identity)];
+        if (identity == "operator")
+            claims.Add(new("role", "PaymentsOperator"));
+        var token = new JwtSecurityToken(DemoIssuer, DemoAudience, claims,
+            expires: DateTime.UtcNow.Add(DemoSessionLifetime),
+            signingCredentials: new(SigningKey(configuration), SecurityAlgorithms.HmacSha256));
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    private static CookieOptions DemoCookieOptions(HttpContext context) => new()
+    {
+        HttpOnly = true,
+        Secure = context.Request.IsHttps,
+        SameSite = SameSiteMode.Strict,
+        Path = "/",
+        MaxAge = DemoSessionLifetime
+    };
 
     private static SymmetricSecurityKey SigningKey(IConfiguration configuration)
     {
