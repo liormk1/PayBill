@@ -10,19 +10,19 @@ owner: QA
 
 [אינדקס](../README.md) · [תרחישי דמו והגשה](../delivery/pilot-and-submission.md) · [סטאק לבדיקות](../architecture/technology.md)
 
-הטבלה מגדירה כיסוי נדרש למימוש. הבדיקות והראיות יורצו ויתועדו במהלך הפיתוח.
+המיפוי שלהלן מקשר כל סעיף במטלה המקורית לבדיקה שאפשר להריץ או לתוצר שאפשר לסקור. ההרחבות של הדמו מופיעות בהמשך.
 
 | סעיף במטלה | דרישות | בדיקה ועדות |
 |---|---|---|
-| A1 · API | [API-01](../interfaces/api-events.md#api-01), [PAY-02](../domain/payments.md#pay-02) | Integration מפעיל את כל שלושת הנתיבים דרך ה־Gateway. בקשה זהה חוזרת עם אותו תשלום. אותו מפתח עם פרטים שונים מקבל 409. בשני מפתחות מקבילים לאותו חוב הספק המדומה מקבל בקשת חיוב אחת. |
-| A2 · מכונת מצבים | [PAY-05](../domain/payments.md#pay-05) | Unit מכסה מעברים מותרים ודחייה של השלמה לפני חיוב. Integration מכסה תוצאת ספק לא ודאית, שריון לאחר אתחול ו־Audit אטומי. |
-| A3 · מערכת ליבה | [ADR-0001](../architecture/decisions/0001-legacy-gateway.md), [PAY-05](../domain/payments.md#pay-05) | Integration מכסה כשל קריאה זמני, כשל מתמשך וכתיבה שמצליחה לפני timeout. התשלום נשאר בהמתנה ואי אפשר לחייב שוב. |
-| A4 · Webhook | [API-02](../interfaces/api-events.md#api-02), [SEC-02](../security/access-and-validation.md#sec-02) | Integration דוחה חתימה שגויה, מעבד כפילות או שינוי סדר בלי לשנות תוצאה, ובודק שני אירועים במקביל מול קריאת mark-paid אחת. |
-| A5 · ארבעת תרחישי החובה | השורות A1–A4 | מזהים בבירור את בדיקות מכונת המצבים, האידמפוטנטיות, webhook כפול או מחוץ לסדר ו־timeout אחרי כתיבה מוצלחת. |
-| A6 · README | [הרצה והגשה](../delivery/pilot-and-submission.md#delivery-01), [API-04](../interfaces/api-events.md#api-04) | הוראות הרצה, דוגמאות API, נתוני דמו, מצבים והנחות. בדיקת אינטגרציה מוודאת זמינות Swagger בפיתוח והגבלת נתיבי התיעוד ב־Production. |
-| B1 · ארכיטקטורה | [תרשים](../architecture/services.md#arch-01), [ADR-0001](../architecture/decisions/0001-legacy-gateway.md) | שלושת הערוצים, גבולות שירותים, המלצה ועלות כעת ובהמשך. |
-| B2 · מסירה | [פיילוט](../delivery/pilot-and-submission.md#delivery-02) | תוכנית 10 שבועות, חמישה צוותים תלויים, שלושה סיכונים וחלוקת מימוש והאצלה. |
-| C · שימוש ב־AI | [סקילים ותיעוד](../delivery/ai-workflow.md) | תמלילים אמיתיים, שימושים, דוגמה להצעה שתוקנה ושלושה כללי צוות. |
+| A1 · API | [API-01](../interfaces/api-events.md#api-01), [PAY-02](../domain/payments.md#pay-02) | [smoke-payments](../../scripts/smoke-payments.ps1) בודק `POST /payments`, שתי בקשות זהות במקביל שמחזירות אותו תשלום וניסיון, אותו מפתח עם תוכן שונה, מפתחות מתחרים לאותו חוב וקריאת `GET /payments/{id}` לפי בעלות. [smoke-webhooks](../../scripts/smoke-webhooks.ps1) שולח לנתיב ה־callback המקורי. |
+| A2 · מכונת מצבים | [PAY-05](../domain/payments.md#pay-05) | [PaymentTests](../../tests/PayBill.Domain.Tests/PaymentTests.cs) כולל `CompletionRequiresBothChargeAndCoreAcknowledgement` ו־`LaterProviderOutcomesDoNotChangeAnAttempt`. בדיקת ה־Webhook מאמתת `ChargedAwaitingCore` אחרי כתיבה שלא אושרה, ו־`-VerifyRestart` מאמת שמצב ממתין ושריון נשמרים אחרי אתחול. |
+| A3 · מערכת ליבה | [ADR-0001](../architecture/decisions/0001-legacy-gateway.md), [PAY-05](../domain/payments.md#pay-05) | [חוזי המתאמים](../../src/PayBill.Application/PaymentPorts.cs) מפרידים קריאה וכתיבה. `smoke-payments` מאמת התאוששות מ־timeout בקריאה ו־503 בכשל מתמשך. `smoke-webhooks -VerifyStorage` מאמת timeout לאחר commit, רשומה אחת ב־PostgreSQL וקריאת כתיבה אחת בלוג, גם אחרי callback חוזר. ניסיון נוסף על אותו חוב מקבל 409. |
+| A4 · Webhook | [API-02](../interfaces/api-events.md#api-02), [SEC-02](../security/access-and-validation.md#sec-02) | [smoke-webhooks](../../scripts/smoke-webhooks.ps1) בודק חתימה שגויה, callbacks כפולים ומקבילים, מזהה אירוע ששויך לניסיון אחר, ואירועים מנוגדים בשני הסדרים. PostgreSQL מאמת אפס כתיבות לפני חיוב מאומת או אחרי דחייה, וכתיבה אחת אחרי חיוב. [smoke-validation](../../scripts/smoke-validation.ps1) בודק גם גוף שגוי ופרטי ספק לא תואמים. |
+| A5 · ארבעת תרחישי החובה | השורות A1–A4 | מכונת מצבים ב־`PaymentTests`, אידמפוטנטיות ב־`smoke-payments`, כפילות וסדר ב־`smoke-webhooks`, ו־timeout אחרי כתיבה מוצלחת ב־`smoke-webhooks -VerifyStorage`. |
+| A6 · README | [README](../../README.md), [הרצה והגשה](../delivery/pilot-and-submission.md#delivery-01) | סקירת הוראות הרצה, פקודות בדיקה, טבלת מצבים, הנחות ומגבלות הדמו. פקודות הבדיקה אומתו מול Compose וכתובות Swagger נבדקו ב־Development. |
+| B1 · ארכיטקטורה | [חלק ב׳, B1](../delivery/part-b.md#b1--architecture-decision) | סקירת התרשים של Mobile, Web ו־Branch וההמלצה להתחיל מול ה־Gateway. סעיף B1 מפרט אומדן להקמה, להעברת הקריאות בהמשך ולמחיר ההמתנה. |
+| B2 · מסירה | [חלק ב׳, B2](../delivery/part-b.md#b2--ten-week-pilot) | סקירת חבילות העבודה ל־10 שבועות, תלויות ומועדים לחמשת הצוותים, שלושה סיכונים ופעולות מענה, וחלוקת עבודה לראש הצוות, שלושת המפתחים ו־QA. |
+| C · שימוש ב־AI | [הערות חלק ג׳](../delivery/part-c.md), [יצוא שיחה](../../ai-sessions/README.md) | סקירת התמליל מול היסטוריית Codex, תיאור השימוש ב־AI, תיקון ממשי של יצירת טיפוסי OpenAPI ושלושת כללי הצוות. |
 
 | הרחבה | בדיקת קבלה |
 |---|---|
@@ -53,4 +53,5 @@ owner: QA
 - בניית ‎.NET ו־Next.js עברה. כל ששת רכיבי Compose פעלו.
 - 21 מקרי xUnit מכסים מעברי מצב, אירועים חוזרים, שגיאות קלט וכללי המרה ועיגול.
 - שלושה סקריפטי אינטגרציה עברו מול Gateway ו־PostgreSQL. סקריפט הוולידציה כולל 62 בדיקות HTTP עם שמות מפורשים, ובנוסף בדיקות מסד וסטטוס. סקריפטי התשלום וה־Webhook בודקים פנייה אחת לספק תחת תחרות, אירועים כפולים ומחוץ לסדר, כתיבה אחת לליבה למרות timeout וקורלציה בין הלוג ל־Audit.
+- בדיקות המטלה אומתו גם עם `smoke-payments -VerifyProviderLog -VerifyRestart` ו־`smoke-webhooks -VerifyStorage`. חבילת ההגשה שומרת היסטוריית Git ואת מסמכי A6, B ו־C.
 - 12 תרחישי Playwright עברו בדסקטופ ובמובייל, 24 הרצות בסך הכול. הם כוללים שחזור בלשוניות, עדכון אוטומטי בעקבות webhook, הפרדת גישה, חסימה, ולידציה בקליינט והתאוששות משגיאת שרת.

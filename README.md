@@ -58,6 +58,17 @@ pwsh -File .\scripts\run-service.ps1 -Service payments
 
 חיובי דמו `BILL-100` עד `BILL-999` הם בסך 120.00 ש״ח. חזרה על המפתח ועל אותם פרטים מחזירה את אותו תשלום. `GET /payments/{id}` מחזיר לבעלים את הסטטוס. כפתורי הספק בדמו מייצרים callback חתום, כך שהעיבוד עובר דרך `POST /webhooks/payment-provider`.
 
+### Payment states and assumptions
+
+| State | Meaning and next step |
+|---|---|
+| `WaitingForProvider` | The bill is reserved and a charge was requested. A verified final decline moves the attempt to `Declined`. A verified charge moves it to `ChargedAwaitingCore`. |
+| `Declined` | This attempt ended without a charge. A retry creates a new attempt and follows the per-instrument limit. |
+| `ChargedAwaitingCore` | A charge was confirmed. Only a core acknowledgement moves the payment to `Completed`. A timeout keeps the bill reserved for reconciliation. |
+| `Completed` | Both the provider charge and core update were confirmed. Further payment attempts for the bill conflict. |
+
+The core determines the payable balance. The demo assumes a stable bill reference and treats a final decline from the provider as authoritative. A core read can be retried once on timeout. A core write with an uncertain outcome is left pending for reconciliation.
+
 ## Demo walkthrough and verification
 
 Open `http://127.0.0.1:5100` and sign in as demo customer A or B. Click **חשבון דמו חדש** for a fresh fixture or **Timeout בעדכון הליבה** to simulate a committed core write with a lost acknowledgement. Select a currency, request the quote and confirm payment. Choose a provider outcome. Three declines for the same card require a different instrument. The Operations console is at `/operations-console`. Sign in as the demo operator, search by the bill reference, open details and review Audit or block additional attempts.
@@ -73,6 +84,8 @@ npm ci --prefix web
 npm exec --prefix web -- playwright install chromium
 npm run --prefix web test:e2e
 ```
+
+Add `-VerifyRestart` to `smoke-payments.ps1` to restart only the local Payments container and verify the existing reservation and payment ID survive.
 
 Set `PAYBILL_BROWSER_CHANNEL=chrome` to use installed Chrome. Unit tests cover state transitions and currency boundaries. The integration scripts cover reservations, authorization, input validation and signed webhooks. Run `smoke-validation.ps1` against the local Compose stack. It checks invalid requests through the Gateway and confirms payment counts in PostgreSQL. Playwright exercises the same Gateway on desktop and mobile viewports. See the [acceptance matrix](docs/verification/acceptance.md#ac-sec-03).
 
