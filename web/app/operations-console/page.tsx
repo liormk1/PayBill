@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, demoToken, labels, money, type Payment } from "../../lib/demo-api";
 
 type Row = Payment & { blocked: boolean };
@@ -24,6 +24,8 @@ export default function OperationsConsole() {
   const [partial, setPartial] = useState(false);
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const token = useRef<string | undefined>(undefined);
 
   async function run(action: (token: string) => Promise<void>) {
@@ -57,7 +59,7 @@ export default function OperationsConsole() {
 
   return <main className="shell">
     <h1>מסוף תפעול</h1>
-    {!signedIn && <button className="primary" disabled={busy} onClick={() => run(load)}>כניסה כמפעיל דמו</button>}
+    {!signedIn && <button className="primary" disabled={!mounted || busy} onClick={() => run(load)}>כניסה כמפעיל דמו</button>}
     {signedIn && <>
       <section className="metrics" aria-label="סיכום תשלומים">
         {Object.entries(labels).map(([key, label]) => <div className="card" key={key}><span>{label}</span><strong>{summary ? summary[key] ?? 0 : "—"}</strong></div>)}
@@ -104,6 +106,7 @@ export default function OperationsConsole() {
         <ul>{detail.attempts.map((a) => <li key={a.attemptId}>{labels[a.status]} · {a.method === "card" ? "כרטיס" : "ארנק"} · <code dir="ltr">{a.providerReference ?? a.attemptId}</code></li>)}</ul>
         <h3>Audit</h3>
         <ol>{detail.timeline.map((item) => <li key={item.id}><strong>{item.event}</strong> · {item.actor} · {item.reason}
+          <div><time dateTime={item.at}>{new Date(item.at).toLocaleString("he-IL")}</time></div>
           {item.traceId && <div><code dir="ltr">{item.traceId}</code></div>}</li>)}</ol>
       </section>}
     </>}

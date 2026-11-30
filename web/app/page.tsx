@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, demoToken, labels, money, type Checkout, type Payment, type Quote } from "../lib/demo-api";
 
 export default function Home() {
@@ -11,6 +11,8 @@ export default function Home() {
   const [quote, setQuote] = useState<Quote>();
   const [payment, setPayment] = useState<Payment>();
   const [busy, setBusy] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [error, setError] = useState("");
   const token = useRef<string | undefined>(undefined);
   const reservationKey = useRef<{ request: string; id: string } | undefined>(undefined);
@@ -67,11 +69,11 @@ export default function Home() {
       <h1>תשלום חשבון</h1>
       <div className="card form">
         <label>מזהה חשבון
-          <input dir="ltr" placeholder="BILL-100" value={billId} disabled={busy || !!checkout} onChange={(e) => setBillId(e.target.value)} />
+          <input dir="ltr" placeholder="BILL-100" value={billId} disabled={!mounted || busy || !!checkout} onChange={(e) => setBillId(e.target.value)} />
         </label>
         <div className="chips" aria-label="חשבונות לדוגמה">
-          <button disabled={busy || !!checkout} onClick={() => setBillId(`BILL-DEMO-${crypto.randomUUID().replaceAll("-", "")}`)}>חשבון דמו חדש</button>
-          <button disabled={busy || !!checkout} onClick={() => setBillId(`BILL-SLOW-${crypto.randomUUID().replaceAll("-", "")}`)}>Timeout בעדכון הליבה</button>
+          <button disabled={!mounted || busy || !!checkout} onClick={() => setBillId(`BILL-DEMO-${crypto.randomUUID().replaceAll("-", "")}`)}>חשבון דמו חדש</button>
+          <button disabled={!mounted || busy || !!checkout} onClick={() => setBillId(`BILL-SLOW-${crypto.randomUUID().replaceAll("-", "")}`)}>Timeout בעדכון הליבה</button>
         </div>
         <label>מטבע לחיוב
           <select value={currency} disabled={busy || !!payment} onChange={(e) => { setCurrency(e.target.value); setQuote(undefined); }}>
@@ -89,6 +91,7 @@ export default function Home() {
             </select>
           </label>
           {!payment && <button className="primary" disabled={busy} onClick={pay}>אישור ותשלום</button>}
+          {!payment && <button disabled={busy} onClick={loadQuote}>רענון הצעת מחיר</button>}
         </>}
         {payment && <section className="notice" aria-live="polite">
           <strong>{labels[payment.status]}</strong>

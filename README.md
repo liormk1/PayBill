@@ -1,0 +1,76 @@
+# PayBill
+
+מסמכי הפרויקט מתחילים ב־[אינדקס SRS 1.0](docs/README.md). משם אפשר להגיע לכללי התשלום, לחוזי השירותים, לסקיצות ולמטריצת הקבלה.
+
+סדר הבנייה, הגאנט ושערי הקבלה נמצאים ב־[תוכנית המימוש](docs/delivery/implementation-plan.md). הדמו כולל Checkout, ספק וליבה מדומים, ומסוף תפעול עם Audit וחסימת ניסיונות. ראו גם [חלק ב׳](docs/delivery/part-b.md) ו[חלק ג׳](docs/delivery/part-c.md).
+
+## פיתוח מקומי עם Docker Compose
+
+מתוך תיקיית `paybill`, הפעל את Docker Desktop ואת הפקודות הבאות ב־PowerShell 7. סקריפט ההגדרות יוצר מפתחות מקומיים בקובץ `.env` ומשמר ערכים שכבר קיימים.
+
+```powershell
+./scripts/setup-demo.ps1
+docker compose up --build
+```
+
+להרצת רכיב יחיד, בחר את שמו. Payments יעלה עם PostgreSQL. ‏Operations יעלה עם Payments לצורך הכנת הסכמה והרשאת הקריאה, ולהעברת פקודת חסימה. שירותים שמפעילים זרימה עסקית מלאה צריכים גישה לתלויות שלהם.
+
+```powershell
+docker compose up --build webhooks
+docker compose up --build payments
+```
+
+| רכיב | כתובת מקומית |
+|---|---|
+| Gateway | `http://127.0.0.1:5100` |
+| Payments | `http://127.0.0.1:5101` |
+| Webhooks | `http://127.0.0.1:5102` |
+| Operations | `http://127.0.0.1:5103` |
+| Next.js | `http://127.0.0.1:3000` |
+| PostgreSQL | `127.0.0.1:5433` עם מסד ומשתמש בשם `paybill` |
+
+לכל API מקומי זמינים `/health/live`, ‏`/health/ready` ו־`/swagger` בפיתוח. כתובות ה־API הישירות מיועדות לדיבוג מקומי. אפשר לשנות את פורט המסד באמצעות `PAYBILL_POSTGRES_PORT`. קונטיינר הווב מגיש בניית Next.js דרך ה־Gateway. הרצה ישירה של הווב משתמשת ב־Next.js Development.
+
+## הרצה ישירה לצורך דיבוג
+
+להרצה ישירה דרושים ‎.NET SDK 11 לפי [global.json](global.json) ו־Node.js 26 לפי [.node-version](.node-version). ב־Windows, כשהכלים הותקנו ב־`.tools`, מפעילים אותם עם `. .\scripts\use-local-toolchain.ps1`.
+
+עצור קודם את הקונטיינר של הרכיב שאותו תריץ ישירות, כדי לפנות את הפורט. Payments ו־Operations יכולים להמשיך להשתמש ב־PostgreSQL שב־Docker או בחיבור מקומי דרך `ConnectionStrings__PayBill`.
+
+```powershell
+docker compose up -d --wait postgres
+pwsh -File .\scripts\run-service.ps1 -Service payments
+```
+
+עבור Next.js בהרצה ישירה, הרץ `npm ci --prefix web` פעם אחת ואז בחר `-Service web`. כלים וסביבות מתועדים ב־[בחירות הסטאק](docs/architecture/technology.md).
+
+## בדיקת ליבת התשלום
+
+לאחר הרמת ה־Gateway וה־Payments ב־Development, הרץ `./scripts/smoke-payments.ps1` ב־PowerShell 7. הבדיקה שולחת בקשות מתחרות לאותו חיוב סינתטי, מאמתת אידמפוטנטיות ובעלות, ומפעילה גם קלט שגוי ו־timeout מדומה בליבה.
+
+בהרצת Compose אפשר להוסיף `-VerifyProviderLog` כדי לוודא שנרשמה קריאה אחת לספק המדומה. אחרי שינוי בחוזה Payments, מפיקים מחדש טיפוסי קליינט עם `npm ci --prefix tools/api-types` ולאחר מכן `npm run --prefix tools/api-types payments` כשהשירות רץ.
+
+לנסות ידנית, בקש טוקן מ־`POST http://127.0.0.1:5101/_dev/tokens/customer-a`. שלח אל `POST http://127.0.0.1:5100/payments` את הטוקן בכותרת `Authorization: Bearer ...` ומפתח ייחודי בכותרת `Idempotency-Key`.
+
+```json
+{ "billId": "BILL-100", "amountMinor": 12000, "currency": "ILS", "instrumentId": "card-demo-4242" }
+```
+
+חיובי דמו `BILL-100` עד `BILL-999` הם בסך 120.00 ש״ח. חזרה על המפתח ועל אותם פרטים מחזירה את אותו תשלום. `GET /payments/{id}` מחזיר לבעלים את הסטטוס. כפתורי הספק בדמו מייצרים callback חתום, כך שהעיבוד עובר דרך `POST /webhooks/payment-provider`.
+
+## Demo walkthrough and verification
+
+Open `http://127.0.0.1:5100`. Click **חשבון דמו חדש** for a fresh fixture or **Timeout בעדכון הליבה** to simulate a committed core write with a lost acknowledgement. Select a currency, request the quote and confirm payment. Choose a provider outcome. Three declines for the same card require a different instrument. The Operations console is at `/operations-console`. Sign in as the demo operator, search by the bill reference, open details and review Audit or block additional attempts.
+
+```powershell
+./scripts/smoke-payments.ps1 -VerifyProviderLog
+./scripts/smoke-webhooks.ps1 -VerifyStorage
+dotnet test --project tests/PayBill.Domain.Tests/PayBill.Domain.Tests.csproj
+npm ci --prefix web
+npm exec --prefix web -- playwright install chromium
+npm run --prefix web test:e2e
+```
+
+Set `PAYBILL_BROWSER_CHANNEL=chrome` to use installed Chrome. Unit tests cover state transitions and rounding. The API smoke checks cover real PostgreSQL reservation, signed webhook outcomes and authorization. Playwright exercises the same Gateway on desktop and mobile viewports.
+
+The demo uses fake provider and core adapters. The timeout fixture intentionally stays pending for operations review. Live processing, automated reconciliation and cloud event delivery are described in the SRS as follow-on work.

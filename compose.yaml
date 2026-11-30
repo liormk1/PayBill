@@ -69,6 +69,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      payments:
+        condition: service_started
 
   gateway:
     build:

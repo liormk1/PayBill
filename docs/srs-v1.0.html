@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PayBill · אפיון מערכת SRS 1.0</title>
+<style>
+:root{--paper:#f3f5f1;--white:#fff;--ink:#152823;--muted:#496058;--line:#d8e3dc;--accent:#075740;--deep:#102e26;--soft:#e4f2e9;--warn:#754514;--warn-bg:#fff0d8;--bad:#862e39;--bad-bg:#fae7e9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Segoe UI",Arial,sans-serif}a{color:var(--accent);text-underline-offset:3px}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}h1,h2,h3,p,figure{margin:0}h2{font-size:clamp(1.55rem,2.7vw,2.3rem);line-height:1.2;letter-spacing:-.025em;margin-block-end:14px}h3{font-size:1.08rem;line-height:1.4;margin-block-end:6px}p+p{margin-block-start:8px}ol,ul{margin:8px 0 0;padding-inline-start:1.25rem}li+li{margin-block-start:5px}code{direction:ltr;unicode-bidi:isolate;font: .86em Consolas,"Courier New",monospace;background:#edf3ef;border-radius:4px;padding:.12em .28em;overflow-wrap:anywhere}
+.shell{width:min(1120px,calc(100% - 40px));margin-inline:auto}.hero{background:radial-gradient(ellipse at 10% 10%,#20634d,transparent 58%),var(--deep);color:#fff;padding:44px 0 48px}.brand{direction:ltr;display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:#c3e4d4}.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.04;margin:12px 0 16px;letter-spacing:-.038em}.hero p{color:#e0efe8;max-width:65ch}.hero-meta{display:flex;flex-wrap:wrap;gap:9px 26px;margin-top:22px;font-size:.86rem;color:#cae6da}.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);font-size:.88rem}.nav a{text-decoration:none;font-weight:650}.nav a:hover{text-decoration:underline}main{padding-block:5px 36px}.section{padding:27px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}.section:last-child{border:0}.intro{color:var(--muted);max-width:85ch;margin-block-end:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:12px}.card,.callout{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--white)}.callout{background:var(--soft);margin-block-start:12px;border-inline-start:4px solid var(--accent)}.stack{margin-block-start:12px}.table-wrap{overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:11px;margin-block:12px}table{width:100%;border-collapse:collapse;text-align:start;font-size:.92rem}th,td{vertical-align:top;text-align:start;padding:9px 11px;border-bottom:1px solid var(--line)}thead th{background:#eaf3ed;color:#204c3e;white-space:nowrap}tbody tr:last-child>*{border-bottom:0}.row-label{min-width:8.5rem}caption{caption-side:bottom;text-align:start;padding:7px 11px;color:var(--muted);font-size:.82rem}.foot{margin-block-start:8px;color:var(--muted);font-size:.85rem}
+.arch{margin-block:12px;padding:15px;background:#eaf3ed;border:1px solid var(--line);border-radius:12px;text-align:center}.lane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.node{background:#fff;border:1px solid #b8d4c5;border-radius:9px;padding:8px 6px;line-height:1.35}.node small{display:block;color:var(--muted);margin-block-start:3px}.gate{background:var(--deep);color:#fff;border-color:var(--deep);max-width:34rem;margin-inline:auto}.gate small{color:#d6eae0}.arrows{color:var(--accent);font-weight:700;line-height:1.25;padding-block:3px}.tree{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:14px;border-radius:10px;background:#162e26;color:#e3f2e9;font:12px/1.46 Consolas,"Courier New",monospace}.tech dt{font-weight:700;color:var(--accent)}.tech dd{margin:0 0 7px}
+.mock-grid{display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,1.4fr);gap:12px;margin-block:12px}.mock{border:1px solid #b9d1c4;border-radius:13px;background:#f4f8f5;overflow:hidden;font-size:.82rem}.mock-head{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;background:#14372d;color:white;font-weight:700}.mock-main{padding:12px}.mock-main h3{font-size:1.18rem;margin-bottom:8px}.mock-field{padding:6px 9px;border:1px solid #bed0c5;border-radius:6px;background:#fff;min-height:28px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-block:7px}.mock-label{display:block;color:var(--muted);font-size:.73rem}.choice{display:flex;gap:7px;flex-wrap:wrap;margin-block:7px}.choice span,.pill{display:inline-block;padding:2px 7px;border-radius:20px;background:#e5efe9;color:#285549;font-size:.72rem;font-weight:700}.choice .active{outline:1px solid var(--accent)}.mock-primary{display:block;text-align:center;color:#fff;background:var(--accent);padding:7px;border-radius:7px;font-weight:700;margin-block:8px}.pill.warn,.mock-alert{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.mock-alert{padding:6px 8px;border-radius:6px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}.metric{border:1px solid var(--line);background:#fff;padding:5px;border-radius:6px;font-size:.72rem}.metric b{display:block;font-size:1.05rem;line-height:1}.mock-table td,.mock-table th{padding:4px;font-size:.7rem}.mock-detail{margin-block-start:8px;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff}.mock-action{display:inline-block;margin-block-start:5px;border:1px solid #a34550;background:#fff5f6;color:var(--bad);padding:2px 7px;border-radius:5px;font-weight:700}figure figcaption{color:var(--muted);font-size:.82rem;margin-block-start:6px}
+footer{padding:14px 0 26px;color:var(--muted);font-size:.84rem}.sources{display:flex;gap:6px 14px;flex-wrap:wrap;margin-block-start:6px}
+@media(max-width:750px){.mock-grid,.grid,.panels{grid-template-columns:1fr}.shell{width:calc(100% - 28px)}.hero{padding:30px 0}.table-wrap td,.table-wrap th{padding:7px}.row-label{min-width:6rem}.arch{padding:9px}.node{font-size:.78rem}.section{padding:22px 0}}
+html{scroll-behavior:auto}
+#stack tbody th{width:28%;overflow-wrap:anywhere;white-space:normal}
+@media print{@page{size:A4;margin:11mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:10pt;background:white}.shell{width:100%}.hero{padding:16px 14px}.hero h1{font-size:27pt}.nav{display:none}.section{padding:11px 0}h2{font-size:17pt;margin-block-end:7px}h2,h3{break-after:avoid}tr,figure,.card,.callout{break-inside:avoid}.mock-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.4fr)}.tree{font-size:8pt}.table-wrap{overflow:visible}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="shell">
+  <span class="brand">PayBill / SRS / v1.0</span>
+  <h1>אפיון מערכת תשלומי חשבונות</h1>
+  <p>Checkout ללקוחות מזדמנים, עיבוד תשלום מול ספק ומערכת ליבה, ומסוף תפעול שמאפשר לחקור תשלומים ולחסום ניסיונות נוספים.</p>
+  <div class="hero-meta"><span>גרסה 1.0</span><span>30 בנובמבר 2026</span><span>בסיס למימוש ולהדגמה מקומית</span></div>
+</div></header>
+<nav class="shell nav" aria-label="תוכן עניינים">
+  <a href="#scope">היקף</a><a href="#rules">כללים ומצבים</a><a href="#architecture">ארכיטקטורה</a><a href="#stack">בחירות טכנולוגיות</a><a href="#interfaces">ממשקים ואבטחה</a><a href="#service-operations">תפעול שירותים</a><a href="#ui">סקיצות ו־Playbook</a><a href="#verification">בדיקות והגשה</a><a href="#pilot">פיילוט</a><a href="#ai-skills">סקילי AI</a>
+</nav>
+<main class="shell">
+<section class="section" id="scope">
+  <h2>מטרה והיקף</h2>
+  <p class="intro">לקוח של מוסד פיננסי יכול לשלם חשבון גם בלי להיות בעל חשבון בנק במוסד. ההדגמה רצה מקומית עם זהויות, חיובים, שערים וספקים מדומים. מוצר היעד מתחיל במובייל ובהמשך משרת גם את הווב ואת פקידי הסניפים.</p>
+  <div class="panels">
+    <div class="card"><h3>ליבת מטלת הבית</h3><p>שלושה נתיבי API, מכונת מצבים, מתאמי ליבה וספק, אימות callback, בדיקות ממוקדות ו־README.</p></div>
+    <div class="card"><h3>הרחבות בהדגמת 1.0</h3><p>Checkout וובי, שתי שיטות מדומות, שלושה מטבעות, זהות מקומית, Webhook Service נפרד, Gateway, Audit ומסוף תפעול עם חסימת Checkout.</p></div>
+    <div class="card"><h3>ארכיטקטורת היעד</h3><p>פריסת ענן, PostgreSQL מנוהל, חיבור Cognito חי, מנהל סודות, Outbox ו־broker, תהליך בירור תשלומים וניטור. חסימת משתמש או חוב כולו מוצעת כהרחבה עתידית.</p></div>
+  </div>
+</section>
+
+<section class="section" id="rules">
+  <h2>כללי תשלום ומכונת מצבים</h2>
+  <div class="grid">
+    <div class="card"><h3>Checkout, סכום ומטבע</h3><p>הלקוח מזין מזהה חוב וסכום. <code>CheckoutId</code> מזהה את התהליך. מזהה החוב בליבה, בצירוף הגוף המחייב לפי הצורך, משמש לשריון על פני משתמשים ו־Checkouts. משלמים את מלוא יתרת החוב שאושרה בליבה. שינוי ביתרה או פקיעת הצעה מחייבים הצעה ואישור חדשים לפני התחלת ניסיון.</p><p>ניתן לחייב ב־<code>ILS</code>, <code>USD</code> או <code>EUR</code>. הצעה שומרת סכום ומטבע מקור, סכום ומטבע לחיוב, שער בסיס, מקדם מרווח, כלל עיגול ותוקף. השערים מקומיים וניתנים להגדרה. מחשבים ב־<code>decimal</code> ושומרים סכומים ביחידות המטבע הקטנות. אחרי אישור ושליחה ההצעה נקשרת לניסיון.</p></div>
+    <div class="card"><h3>ניסיונות, שריון וחסימה</h3><p>עד שלושה ניסיונות לכל אמצעי באותו Checkout. דחייה סופית מאפשרת ניסיון נוסף. אחרי שלוש דחיות השרת דורש אמצעי אחר. המימוש המקומי משתמש במזהה אטום ויציב של אמצעי הדמו. בספק אמיתי נדרשת יכולת זיהוי מקבילה.</p><p>מפתח אידמפוטנטיות תחום למשתמש. חזרה עם אותם פרטים מחזירה את התשלום הקיים, ושימוש באותו מפתח עם פרטים אחרים מחזיר <code>409</code>. טרנזקציית מסד קצרה בודקת חסימה ומשריינת ניסיון לפני יציאה לספק. חסימה שנשמרה לפני אישור הניסיון מונעת את שליחתו. ניסיון שאושר ממשיך לקבל תוצאה ולעדכן את הליבה. תשלום שבוצע שומר את החוב חסום מפני חיוב נוסף.</p></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">מצב</th><th scope="col">מה מקדם את המצב</th><th scope="col">מה המשתמש רואה</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">מוכן לתשלום</th><td>אישור ההצעה ושריון אטומי של ניסיון.</td><td>כפתור תשלום וסכום סופי.</td></tr>
+      <tr><th scope="row">ממתין לספק</th><td>Webhook מאומת לניסיון. אם תשובת השליחה אבדה, נשמרת תוצאה לא ידועה עד לאישור.</td><td>התשלום בבדיקה. ניתן לעקוב אחר הסטטוס.</td></tr>
+      <tr><th scope="row">נדחה סופית</th><td>אישור סופי שלא בוצע חיוב. ניתן לשריין ניסיון חדש בהתאם למגבלה.</td><td>הודעת כשל והנחיה לנסות שוב או להחליף אמצעי.</td></tr>
+      <tr><th scope="row">חויב, אישור ליבה ממתין</th><td>חיוב מאומת. אישור כתיבה או אימות של אותה פעולת ליבה מעבירים להשלמה. Timeout משאיר את המצב פתוח לבירור.</td><td>החיוב התקבל. עדכון החשבון בבדיקה.</td></tr>
+      <tr><th scope="row">הושלם</th><td>הליבה אישרה שהחוב סומן כשולם לאחר החיוב.</td><td>אישור תשלום ושיטת התשלום שבוצעה.</td></tr>
+    </tbody>
+    <caption>חסימת Checkout נשמרת כדגל נפרד. כך מצב החיוב והחסימה מופיעים יחד במסוף.</caption>
+  </table></div>
+</section>
+
+<section class="section" id="architecture">
+  <h2>ארכיטקטורה, פרויקטים וטכנולוגיות</h2>
+  <figure>
+    <div class="arch" role="img" aria-label="לקוחות וספק התשלומים פונים ל-Gateway. השירות מנתב ל-Payments, ל-Webhook ול-Operations. Payments כותב למסד ופונה למתאמי הליבה והספק. Webhook מעביר אירועים לשירות התשלומים. Operations קורא מהמסד ושולח פעולות לשירות התשלומים.">
+      <div class="lane"><div class="node"><b>מובייל · ווב · סניף</b><small>ווב בדמו עם Next.js</small></div><div class="node"><b>ספק תשלומים</b><small>callback חתום</small></div><div class="node"><b>מסוף תפעול</b><small>Next.js · צפייה ופקודת חסימה</small></div></div>
+      <div class="arrows" aria-hidden="true">↓</div><div class="node gate"><b>API Gateway · YARP</b><small>ניתוב, הרשאות כניסה ואיסוף קריאות למסך</small></div><div class="arrows" aria-hidden="true">↓</div>
+      <div class="lane"><div class="node"><b>Payments Service</b><small>Checkout, חיוב, מצב ו־Audit</small></div><div class="node"><b>Webhook Service</b><small>אימות וסיווג callback</small></div><div class="node"><b>Operations Service</b><small>שאילתות ופקודות ניהול</small></div></div>
+      <div class="arrows">Webhook ופקודות ניהול מועברים ל־Payments</div>
+      <div class="lane"><div class="node"><b>מתאמי ליבה וספק</b><small>קריאה וכתיבה לליבה בממשקים נפרדים</small></div><div class="node"><b>PostgreSQL 19</b><small>Payments כותב, Operations קורא</small></div><div class="node"><b>אירועים ואחסון עמיד</b><small>Audit בדמו · Outbox ו־broker ביעד</small></div></div>
+    </div>
+    <figcaption>בענן ה־Gateway חושף נתיב ציבורי ייעודי ל־webhook. שירות הקליטה ניתן לפריסה ולסקייל נפרדים. כתיבות לתשלום נשארות בבעלות Payments, והתקשורת הפנימית משתמשת בזהות שירות.</figcaption>
+  </figure>
+  <div class="grid stack">
+    <div class="card"><h3>עץ המאגר המתוכנן</h3>
+<pre class="tree">PayBill/
+├─ src/
+│  ├─ PayBill.Domain          # Money, states, events
+│  ├─ PayBill.Application     # use cases and ports
+│  ├─ PayBill.Infrastructure  # DAL, adapters and fakes
+│  ├─ PayBill.Contracts       # API and event DTOs
+│  ├─ PayBill.ServiceDefaults # telemetry and health setup
+│  ├─ PayBill.Gateway         # route + aggregate
+│  ├─ PayBill.Payments.Api
+│  ├─ PayBill.Webhooks.Api
+│  └─ PayBill.Operations.Api
+├─ web/                      # Next.js and TypeScript
+│  ├─ app/                   # checkout, operations, playbook
+│  ├─ components/            # shared UI and payment methods
+│  └─ lib/api/               # typed Gateway client
+├─ tests/                    # Unit, Integration, Browser
+├─ scripts/                  # local start and demo data
+├─ compose.yaml              # local PostgreSQL option
+├─ docs/                      # SRS, Part B and Part C notes
+├─ ai-sessions/               # exports or share links
+└─ README.md</pre>
+    </div>
+    <div class="card"><h3>חלוקת אחריות ותלויות</h3>
+      <dl class="tech">
+        <dt>לוגיקה ונתונים</dt><dd>Domain מחזיק את כללי הכסף והמצבים. Application מגדיר מקרי שימוש וממשקים. Infrastructure מחבר את ה־DAL, המתאמים והספקים המדומים.</dd>
+        <dt>חוזים ושימוש חוזר</dt><dd>Contracts מחזיק DTOs ואירועים בין תהליכים. כל תהליך מחבר את המימושים ב־DI. כללים משותפים נשמרים בשכבה האחראית להם.</dd>
+        <dt>לקוח</dt><dd>Next.js App Router מגיש את ה־Checkout, התפעול וה־Playbook. רכיבי לקוח מטפלים בטפסים ובאישור תשלום. ה־API דרך ה־Gateway בודק הרשאות ומכריע בכל החלטה עסקית. תגובות תשלום אישיות לא נכנסות למטמון משותף.</dd>
+        <dt>סביבות</dt><dd><code>Development</code> מריץ את כל שירותי ‎.NET, את Next.js ואת PostgreSQL דרך Docker Compose כברירת מחדל. כל שירות ניתן להרצה עצמאית ב־Compose עם תלויות חיוניות או ישירות על המחשב לצורך דיבוג. <code>Test</code> משתמש במסד מבודד, ו־<code>Production</code> מחייב הגדרות חיצוניות לזהות ולמסד.</dd>
+      </dl>
+    </div>
+  </div>
+  <p class="callout"><strong>עיבוד במקביל וסקייל.</strong> מסך התפעול יכול לבקש מה־Gateway פרטי תשלום וסיכום תפעולי בקריאות בלתי תלויות במקביל. נתון תצוגה משני יכול לחזור כחסר עם חיווי, ונתונים הנדרשים לאישור חיוב חייבים להיות שלמים. בענן אפשר להגדיל בנפרד API, קליטת webhooks ועובדי עיבוד, ולהגביל מקביליות מול הליבה. אירועים שייועדו להפצה ייכתבו ל־Outbox באותה טרנזקציה, וצרכנים יטפלו במסירה חוזרת באופן אידמפוטנטי.</p>
+</section>
+
+<section class="section" id="stack">
+  <h2>בחירות טכנולוגיות</h2>
+  <p class="intro">גרסאות יציבות שנבדקו מול המקורות הרשמיים ב־30 בנובמבר 2026. גרסת המימוש תיקבע מתוך הגרסאות הזמינות בעת בניית המאגר, עם נעילת גרסאות ובדיקת תאימות של הסטאק המלא.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">כלי וגרסה</th><th scope="col">למה הוא מתאים ל־PayBill</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Next.js 16.4.6 · React 19.3.1 · Tailwind CSS 4.3.5</th><td>App Router מאחד את Checkout, מסוף התפעול וה־Playbook באפליקציה אחת עם נתיבים והרשאות נפרדים. רכיבי React משותפים מציגים שדות, סטטוסים ואמצעי תשלום מתחלפים. Tailwind ו־design tokens שומרים על עיצוב רספונסיבי ועקבי בשני הממשקים. <a href="https://github.com/vercel/next.js/releases/tag/v16.4.6">Next.js</a> · <a href="https://github.com/react/react/releases/tag/v19.3.1">React</a> · <a href="https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5">Tailwind</a></td></tr>
+      <tr><th scope="row">TypeScript 6.0.3 · Node.js 26 LTS</th><td>כל קוד הקליינט נכתב ב־TypeScript במצב <code>strict</code>. Node.js 26 הוא קו ה־LTS העדכני. TypeScript 7.0.2 זמין, אך מצב הבנייה הרגיל של Next.js 16.4.6 תלוי ב־Compiler API של TypeScript 6. גרסה 6.0.3 שומרת על בדיקת טיפוסים מובנית בבנייה היציבה. <a href="https://github.com/microsoft/TypeScript/releases/tag/v6.0.3">TypeScript 6</a> · <a href="https://raw.githubusercontent.com/vercel/next.js/v16.4.6/packages/next/src/lib/verify-typescript-setup.ts">בדיקת התאימות ב־Next.js</a> · <a href="https://nodejs.org/en/about/previous-releases">Node.js</a></td></tr>
+      <tr><th scope="row">.NET 11 · C# 15 · ASP.NET Core · YARP 2.3.0</th><td>‎.NET 11 היא גרסת STS יציבה. Minimal APIs, ‏DI, ‏<code>ProblemDetails</code>, ‏<code>ILogger</code> ו־JWT Bearer מספקים ניתוב, חיבור מימושים, שגיאות עקביות, לוגים והזדהות בכל שירות. YARP מנתב את נתיבי המטלה ומרכז את הכניסה לשירותים בתוך אותו סטאק. <a href="https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core">תמיכת .NET</a> · <a href="https://learn.microsoft.com/dotnet/csharp/whats-new/">C#</a> · <a href="https://www.nuget.org/packages/Yarp.ReverseProxy/">YARP</a></td></tr>
+      <tr><th scope="row">OpenTelemetry .NET 1.21.0</th><td>מחבר את מדידת הבקשות והקריאות לשירותים אחרים למזהים משותפים. בפיתוח נוכל לחקור דרך לוגים מובנים ו־traces מקומיים. בפריסת היעד אפשר לייצא נתוני תפעול דרך OTLP אל Collector. <a href="https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.21.0">OpenTelemetry .NET</a></td></tr>
+      <tr><th scope="row">PostgreSQL 19.0 · EF Core 11 · Npgsql 11.0.0</th><td>מסד אחד לפיתוח ולבדיקות אינטגרציה עם טרנזקציות, אילוץ ייחודיות לשריון החוב והרשאת קריאה נפרדת לתפעול. EF Core מגדיר את המודל והמיגרציות. Npgsql מספק אינטגרציה נתמכת ל־EF Core 11. בסקר Stack Overflow לשנת 2026, ‏57.9% מהמשיבים לשאלת מסדי הנתונים דיווחו שעבדו באופן נרחב עם PostgreSQL, ‏42.1% עם SQLite ו־27.1% עם SQL Server. SQLite היה מפשט את ההתקנה. PostgreSQL מאפשר להדגים את תיאום הכתיבות וההרשאות של השירותים על אותו מנוע שילך לפיילוט. <a href="https://www.postgresql.org/support/versioning/">גרסאות PostgreSQL</a> · <a href="https://www.nuget.org/packages/Npgsql.EntityFrameworkCore.PostgreSQL/">תאימות Npgsql</a> · <a href="https://survey.stackoverflow.co/2026/technology/data">נתוני הסקר</a></td></tr>
+      <tr><th scope="row">Mapster 10.0.14 · OpenAPI · openapi-typescript 7.13.0</th><td>Mapster ממפה DTOs אוטומטית בגבול ה־API עם הגדרות מפורשות, ברישיון MIT. ב־NuGet נספרו בקירוב 91 מיליון הורדות ל־Mapster, ‏1.2 מיליארד ל־AutoMapper וכ־41 מיליון ל־Mapperly. אלה הורדות מצטברות. AutoMapper נפוץ יותר וכרוך בתנאי רישוי נפרדים. Mapperly מייצר קוד בזמן הידור. Mapster נותן לנו מיפוי אוטומטי פשוט ומאומץ. אפשר להחליף מיפוי נקודתי במיפוי ידני לפי מורכבות או מדידה. OpenAPI משמש ליצירת טיפוסי API לקליינט, כדי לצמצם פערים בין חוזי C# ו־TypeScript. <a href="https://www.nuget.org/packages/Mapster/">Mapster</a> · <a href="https://www.nuget.org/packages/AutoMapper/">AutoMapper</a> · <a href="https://docs.automapper.io/en/stable/15.0-Upgrade-Guide.html">רישוי AutoMapper</a> · <a href="https://www.nuget.org/packages/Riok.Mapperly/">Mapperly</a> · <a href="https://github.com/openapi-ts/openapi-typescript/releases">openapi-typescript</a></td></tr>
+      <tr><th scope="row">xUnit v3 ‏4.0.3 · ASP.NET Core Testing 11 · Testcontainers 4.17.0 · Playwright 1.65.1</th><td>xUnit מאמת כללים ומצבים. <code>WebApplicationFactory</code> בודק את תצורת ה־HTTP וה־DI של השירותים, ו־Testcontainers מבודד PostgreSQL אמיתי כדי לבדוק מקביליות ואילוצים. Playwright ב־TypeScript מריץ את הזרימות ב־Chromium דרך ה־Gateway והשירותים. <a href="https://www.nuget.org/packages/xunit.v3.mtp-v2/">xUnit</a> · <a href="https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.Testing/">ASP.NET Core Testing</a> · <a href="https://www.nuget.org/packages/Testcontainers.PostgreSql">Testcontainers</a> · <a href="https://github.com/microsoft/playwright/releases/tag/v1.65.1">Playwright</a></td></tr>
+      <tr><th scope="row">Docker Compose · npm · Cognito</th><td>Compose מפעיל PostgreSQL מקומי בקלות. אפשר להשתמש גם בשרת PostgreSQL קיים. <code>npm ci</code> מתקין את גרסאות הקליינט מתוך lockfile. Cognito מיועד לזהות בענן דרך הגדרות OIDC, וזהות הדמו מאפשרת להריץ את אותה מדיניות הרשאות מקומית. <a href="https://docs.docker.com/compose/">Docker Compose</a> · <a href="https://docs.npmjs.com/cli/commands/npm-ci">npm ci</a> · <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html">Cognito</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="foot">שער הקבלה הטכני כולל <code>dotnet restore</code>, <code>dotnet build</code>, <code>npm ci</code>, בדיקת טיפוסים, בניית Next.js ובדיקות מול PostgreSQL באותה גרסה. גרסאות החבילות בפועל יינעלו ב־<code>Directory.Packages.props</code>, בקובצי הנעילה וב־<code>global.json</code>. דרישות ההתקנה לפיתוח הן SDK ‏11, ‏Node.js ‏26 ו־PostgreSQL ‏19 עם Compose או בהתקנה מקומית.</p>
+</section>
+
+<section class="section" id="interfaces">
+  <h2>חוזים, אירועים ואבטחה</h2>
+  <p class="intro"><strong>Swagger UI בפיתוח.</strong> בסביבת <code>Development</code> כל שירות שמספק API יציג <code>/swagger</code> ומפרט <code>/openapi/v1.json</code> בכתובת המקומית שלו. זה כולל את Payments, Webhooks ו־Operations ואת נתיבי האיסוף שה־Gateway מגדיר בעצמו. ASP.NET Core יפיק את מפרט OpenAPI, ו־<code>Swashbuckle.AspNetCore.SwaggerUI</code> גרסה 11.0.1 יציג אותו לבדיקה אינטראקטיבית. ה־README יפרט את כתובת כל שירות ואת דרך השימוש בטוקן דמו או ב־webhook חתום לדוגמה. אימות חתימה והרשאות ייאכפו גם כששולחים בקשה מתוך Swagger. נתיבי התיעוד האינטראקטיבי והמפרט בזמן ריצה יופעלו ב־Development בלבד. <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/using-openapi-documents">OpenAPI ב־ASP.NET Core</a> · <a href="https://www.nuget.org/packages/Swashbuckle.AspNetCore.SwaggerUI/11.0.1">Swagger UI</a></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">ממשק</th><th scope="col">התנהגות</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>POST /payments</code></th><td>מפעיל תשלום עם <code>Idempotency-Key</code>. מאמת חוב וסכום מול הליבה, ושומר את ניסיון החיוב לפני שימוש בספק. מסלול הקליינט משתמש ב־Checkout ובהצעת מחיר מאושרת. ההרצה המקומית תכלול דוגמה מלאה דרך ה־API.</td></tr>
+      <tr><th scope="row"><code>GET /payments/{id}</code></th><td>מחזיר סטטוס לתשלום שבבעלות המשתמש. מסוף התפעול משתמש בנתיבים ובהרשאה ייעודיים.</td></tr>
+      <tr><th scope="row"><code>POST /webhooks/payment-provider</code></th><td>מאמת <code>HMAC-SHA256</code> על גוף הבקשה המקורי. מאתר את הניסיון לפי הפניה פנימית ומזהי ספק, ומצליב סכום ומטבע כאשר הם נכללים. שומר אירוע מאומת באופן עמיד לפני תשובת הצלחה. עיבוד מותנה במצב הקודם ובזהות או סדר האירוע, כולל callbacks כפולים, מאוחרים או מוקדמים מתשובת הספק.</td></tr>
+      <tr><th scope="row">Checkout ותפעול</th><td>פתיחת Checkout והצעת סכום, חיפוש וסינון תשלומים, ופקודת חסימת Checkout למפעיל. החסימה חלה לפני אישור ניסיון נוסף וכוללת סיבה. פעולות ניהול כפופות להרשאה ול־Audit.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid">
+    <div class="card"><h3>שיטות תשלום, אירועים ונתונים</h3><p>לכרטיס ולארנק יש מודל תצוגה ורכיב משלהם. שדות משותפים כוללים קוד ושם שיטה, מזהה תשלום וניסיון פנימיים, ספק, מזהה העסקה אצלו, מזהה סשן כשהוא קיים ותוצאת הניסיון. המתאם ממפה פרטים מותרים כמו מותג וארבע ספרות אחרונות. התצוגה שומרת את תיאור השיטה כפי שהיה בניסיון.</p><p>אירועים כוללים <code>PaymentStarted</code>, <code>ChargeConfirmed</code>, <code>CoreUpdateUnconfirmed</code> ו־<code>PaymentCompleted</code>. השלמה נוצרת אחרי אישור הליבה. שינוי מצב וה־Audit נשמרים יחד. ב־Audit יופיעו זמן, מבצע, מקור, סיבה, מזהי פעולה, מצב קודם וחדש וניסיונות חיצוניים שנדרשים לבירור.</p></div>
+    <div class="card"><h3>אבטחה וטיפול בתקלות</h3><p>JWT חתום מקומי ובעלות על תשלום, תפקיד <code>PaymentsOperator</code> לפעולות הניהול, ותצורת Cognito שמאמתת חתימה, מנפיק, תוקף וסוג טוקן והלקוח הצפוי. בפריסה HTTPS, הרשאות לפי נתיב וזהות פנימית בין שירותים. סודות מגיעים מקונפיגורציה חיצונית עם נקודת חיבור עתידית למנהל סודות.</p><p>ולידציה בשני הצדדים, אכיפה בשרת, שאילתות עם פרמטרים ורשימת שדות מיון מאושרת. הלוגים כוללים מזהי קורלציה. שגיאות API מחזירות פרטים שימושיים. פרטי כרטיס מלאים, טוקנים וחתימות נשארים מחוץ לתצוגה וללוגים. כשל קריאה בליבה יכול להפעיל ניסיון חוזר מוגבל. תוצאת כתיבה לא ודאית נשמרת לבירור וכתיבה חוזרת תלויה בהבטחת אידמפוטנטיות של הליבה.</p></div>
+  </div>
+</section>
+
+<section class="section" id="service-operations">
+  <h2>מה מצופה מכל מיקרו־סרוויס</h2>
+  <p class="intro">מיקרו־סרוויס ב־PayBill הוא תהליך בעל אחריות מוגדרת, חוזה תקשורת ואפשרות הרצה ופריסה בנפרד. הממשק שלו מתועד ב־OpenAPI, ולערוצי אירועים יש חוזה אירוע. Payments הוא בעל הכתיבה למצב התשלום ול־Audit. השירותים האחרים מקבלים הרשאות לפי הפעולות שבאחריותם ומדווחים על כשל תוך שמירה על עקביות התשלום.</p>
+  <div class="grid">
+    <div class="card"><h3>זהות שירות ומעקב בין שירותים</h3><p>לכל שירות <code>service.name</code> יציב, למשל <code>paybill.webhooks</code>, ולכל מופע <code>service.instance.id</code> ייחודי. הלוג נושא גם גרסת שירות, סביבה וזמן UTC. <code>TraceId</code> מקשר את הקריאות של אותה בקשה, ו־<code>SpanId</code> מזהה שלב מסוים בתוכה. בקריאות HTTP פנימיות נעביר את ההקשר באמצעות <code>traceparent</code>. באירועים פנימיים נעביר את ההקשר במטא־דאטה.</p><p>Webhook חיצוני עשוי להגיע דקות אחרי השליחה לספק ולהתחיל trace חדש. נמפה אותו לפי מזהה הניסיון או העסקה אצל הספק, ונוסיף ללוגים ול־Audit את <code>CheckoutId</code>, ‏<code>PaymentAttemptId</code> ומזהה אירוע או פעולה כשהם ידועים. כך מחפשים את כל מסלול התשלום גם כשהוא פרוש על פני כמה traces. <a href="https://opentelemetry.io/docs/specs/semconv/resource/service/">מזהי שירות של OpenTelemetry</a> · <a href="https://www.w3.org/TR/trace-context/">W3C Trace Context</a></p></div>
+    <div class="card"><h3>לוגים, בריאות ותקלות</h3><p>כל שירות ידווח בלוג מובנה על פעולה, תוצאה, משך וקוד שגיאה. בקריאה חיצונית יתועדו timeout, כשל או ניסיון חוזר לפי הצורך. מזהה מעקב בתגובת שגיאה יאפשר לחפש אותה בלוגים. ננטר שיעורי שגיאה וזמני תגובה, ול־Payments נוסיף מדד לתשלומים שממתינים לאישור ליבה.</p><p><code>/health/live</code> יבדוק שהמופע פועל. <code>/health/ready</code> יבדוק אם הוא יכול לקבל תעבורה, כולל תלות הכרחית כמו המסד עבור פעולות תשלום. לוגי התפעול יתעדו אבחון ותזמון. Audit יישמר עם השינוי העסקי ויאפשר לראות מי ביצע אותו ומדוע. פרטי כרטיס, סודות וגוף בקשת webhook יישארו מחוץ לנתוני התפעול.</p></div>
+  </div>
+  <p class="callout"><strong>דוגמת חקירה.</strong> מפעיל פותח Checkout שבמצב ״חויב, אישור ליבה ממתין״ ומעתיק את מזהה הניסיון. בחיפוש הוא מוצא את אישור החיוב ב־Webhooks, את קבלתו ב־Payments ואת ה־timeout מול הליבה, עם שם השירות והמופע, שעת האירוע ומזהה הקריאה. כך אפשר לזהות את השלב שנכשל גם אם ה־webhook הגיע ב־trace נפרד.</p>
+</section>
+
+<section class="section" id="ui">
+  <h2>סקיצות ממשק ו־Playbook</h2>
+  <p class="intro">שתי סקיצות מוטמעות במסמך. הערכים והמזהים בדויים, והן מציגות את ההיררכיה, המצבים והפעולות של הדמו.</p>
+  <div class="mock-grid">
+    <figure>
+      <div class="mock">
+        <div class="mock-head"><bdi>PayBill</bdi><span>תשלום חשבון</span></div>
+        <div class="mock-main">
+          <h3>אישור תשלום</h3>
+          <div class="fields"><div><span class="mock-label">מזהה חיוב</span><div class="mock-field"><bdi>BILL-024</bdi></div></div><div><span class="mock-label">מטבע לחיוב</span><div class="mock-field"><bdi>USD</bdi></div></div></div>
+          <div class="mock-field">סכום החוב <bdi>₪120.00</bdi> · לחיוב <strong><bdi>$33.60</bdi></strong></div>
+          <div class="choice"><span class="active">כרטיס דמו</span><span>ארנק דמו</span></div>
+          <div class="mock-field">כרטיס דמו <bdi>•••• 4242</bdi></div>
+          <span class="mock-primary">אישור ותשלום <bdi>$33.60</bdi></span>
+          <div class="mock-alert">דוגמת סטטוס אחרי השליחה · החיוב התקבל. עדכון החשבון בבדיקה.</div>
+        </div>
+      </div>
+      <figcaption>מסך Checkout מותאם למובייל. אחרי השליחה מוצג הסטטוס והכפתור מושבת עד שמותר לבצע פעולה נוספת.</figcaption>
+    </figure>
+    <figure>
+      <div class="mock">
+        <div class="mock-head"><span>מסוף תפעול</span><bdi>PayBill</bdi></div>
+        <div class="mock-main">
+          <h3>תשלומים</h3>
+          <div class="metrics"><span class="metric"><b>24</b>הושלמו</span><span class="metric"><b>3</b>נדחו</span><span class="metric"><b>2</b>ממתינים לאישור הליבה</span></div>
+          <div class="fields"><div class="mock-field">חיפוש לפי מזהה</div><div class="mock-field">טווח זמן · סטטוס · שיטה</div></div>
+          <table class="mock-table"><thead><tr><th scope="col">Checkout</th><th scope="col">שיטה</th><th scope="col">סכום</th><th scope="col">סטטוס</th></tr></thead>
+            <tbody><tr><td><bdi>CHK-024</bdi></td><td>כרטיס</td><td><bdi>$33.60</bdi></td><td><span class="pill warn">אישור ליבה ממתין</span></td></tr><tr><td><bdi>CHK-025</bdi></td><td>ארנק</td><td><bdi>€28.00</bdi></td><td><span class="pill">הושלם</span></td></tr><tr><td><bdi>CHK-026</bdi></td><td>כרטיס</td><td><bdi>₪95.00</bdi></td><td><span class="pill bad">נדחה</span></td></tr></tbody>
+          </table>
+          <div class="mock-detail"><strong>פרטי <bdi>CHK-026</bdi></strong> · ניסיון 2 · כרטיס דמו <bdi>•••• 4242</bdi><br><bdi>10:12</bdi> ניסיון <bdi>ATT-026-1</bdi> נדחה · <bdi>10:14</bdi> ניסיון <bdi>ATT-026-2</bdi> נדחה<br>מזהה ספק <bdi>DEMO-026-B</bdi> · דחייה סופית<br><span class="mock-action">חסימת ניסיונות נוספים</span></div>
+        </div>
+      </div>
+      <figcaption>בפרטי תשלום יופיע ציר זמן עם ניסיונות חיוב וקריאות חוזרות לליבה. חסימה דורשת סיבה.</figcaption>
+    </figure>
+  </div>
+  <p><strong>Playbook.</strong> מסך רכיבי React ו־TypeScript באפליקציית Next.js. כותרת אחת לכל מסך, כפתור ראשי לתשלום, פעולה מובחנת לחסימה, שדות עם תוויות, שגיאה סמוך לשדה, ותגי מצב עם טקסט. רכיבים משותפים כוללים שדה, בחירת שיטה, הודעת סטטוס, טבלה ומסננים. תמיכה במקלדת, פוקוס נראה וסטטוס שניתן לקרוא גם בלי להבחין בצבע. רכיב כרטיס הדמו מציג אמצעים מוכנים לבחירה. בספק אמיתי אפשר להטמיע רכיב מאובטח של הספק לקבלת אמצעי.</p>
+</section>
+
+<section class="section" id="verification">
+  <h2>קבלה, הרצה והגשה</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">דרישה</th><th scope="col">עדות קבלה</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A1 · API ואידמפוטנטיות</th><td>Integration דרך Gateway. שלושת הנתיבים זמינים. אותו מפתח מחזיר אותו תשלום. מפתח חוזר עם תוכן שונה נדחה. שתי בקשות עם מפתחות שונים לאותו חוב יוצרות חיוב אחד בלבד.</td></tr>
+      <tr><th scope="row">A2 · מכונת מצבים</th><td>Unit למעברים חוקיים ולחסימת השלמה לפני חיוב. Integration לתוצאה לא ידועה אצל הספק, לשריון אחרי אתחול ול־Audit תואם.</td></tr>
+      <tr><th scope="row">A3 · הליבה</th><td>Integration לקריאה חוזרת בטוחה ול־timeout אחרי כתיבה מוצלחת. נבדקים מצב ממתין ומניעת חיוב נוסף.</td></tr>
+      <tr><th scope="row">A4 · Webhook</th><td>Integration לשירות הנפרד. חתימה שגויה נדחית. callbacks כפולים, מקבילים או מחוץ לסדר מניבים לכל היותר מעבר מצב אחד וכתיבה אחת לליבה עבור אותו מעבר.</td></tr>
+      <tr><th scope="row">A5–A6 · בדיקות ותיעוד</th><td>ארבעת מקרי הליבה מזוהים בבירור במאגר. README מסביר הרצה, נתוני דמו, מצבים, הנחות, בחירות היקף, פקודות בדיקה וכתובות Swagger. בדיקת אינטגרציה תאמת שתיעוד כל API זמין ב־Development ושהנתיבים אינם חשופים ב־Production.</td></tr>
+      <tr><th scope="row">הרחבות 1.0</th><td>Unit להמרה, מרווח ועיגול. Integration להרשאות, קלט חריג, שלוש דחיות והחלפת אמצעי, חסימה לפני ואחרי שריון ו־Audit. בדיקת Playwright בדפדפן אמיתי תכסה Checkout, לחיצה חוזרת, עדכון סטטוס מהספק וחסימה ממסוף מורשה.</td></tr>
+      <tr><th scope="row">תפעול שירותים</th><td>בדיקת אינטגרציה תאמת שקריאות בין שירותים משתפות TraceId ובעלות מזהי שירות ושלב נפרדים. תרחיש webhook מאוחר ו־timeout מהליבה יאמת שאפשר לקשר את האירועים לפי מזהה ניסיון תשלום גם על פני שני traces. ה־README יראה כיצד לבצע את החיפוש בהרצה המקומית.</td></tr>
+      <tr><th scope="row">B–C · הגשה</th><td>חלק ב׳ ב־<code>docs/</code> עד שני עמודים. הערות AI כוללות שימוש, תיקון אמיתי ושלושה כללי צוות. תמלילים וקישורים ב־<code>ai-sessions/</code> לאחר הסרת מידע פרטי. ההגשה כוללת מאגר עם היסטוריית קומיטים אמיתית.</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>הרצה מקומית.</strong> <code>docker compose up --build</code> מעלה את שירותי .NET, ‏Next.js ו־PostgreSQL. אפשר להריץ שירות אחד לפי שמו ב־Compose, או להריץ אותו ישירות עם קונפיגורציה מקומית. <code>dotnet test</code> מריץ Unit ו־Integration. בדיקות הדפדפן מופעלות דרך Playwright. תרחישי הדמו מכסים הצלחה עם המרה, דחייה סופית, הצלחה בניסיון נוסף, מיצוי שלוש דחיות, המתנה לאישור הליבה וחסימה. היעד למטלת הבית הוא כארבע שעות. כיסוי סעיפי A–C נבדק בכל שלב שבו מצטרפת הרחבה.</p>
+</section>
+
+<section class="section" id="pilot">
+  <h2>החלטת מעבר ותוכנית פיילוט</h2>
+  <p><strong>המלצה.</strong> להתחיל מול ה־gateway ולבודד קריאה וכתיבה במתאמים. אומדן ראשוני לפיילוט הוא 3–5 ימי פיתוח לחוזה, התאמות, timeout ובדיקות תקלות אחרי קבלת החוזים. בעוד 6–9 חודשים לפי המטלה, מעבירים את הקריאה וממשיכים לכתוב דרך ה־gateway. אומדן ראשוני למעבר הוא 3–5 ימי פיתוח למתאם חדש, השוואת תוצאות, בדיקות חוזה והחלפה בקונפיגורציה, בכפוף לזמינות הנתונים. המתנה למאגר החדש מעכבת את פיילוט 10 השבועות.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">שבועות</th><th scope="col">חבילת עבודה ותלות</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1–2</th><td>מוצר ו־UX סוגרים מסך וחוקי תשלום בשבוע 1, הליבה מספקת חוזי קריאה וכתיבה ודוגמאות כשל עד שבוע 2, ופלטפורמה ו־DevOps מקימים נתיב CI וסביבת פיילוט מוקדמת. Identity מספק חוזי זהות והרשאות בשבוע 2.</td></tr>
+      <tr><th scope="row">3–6</th><td>מימוש תשלום, webhook, חיבור ליבה וחוויית לקוח. ראש הצוות מקודד את מכונת המצבים והשריון. שלושת המפתחים אחראים לספק ו־webhook, למתאם ליבה ותפעול, ולקליינט. QA מגדיר ומריץ תרחישי קבלה וכשל לאורך העבודה.</td></tr>
+      <tr><th scope="row">7–10</th><td>תרגילי תקלות, בדיקות עומס ותפעול, סקירת מוכנות בשבוע 9 ופיילוט בשבוע 10. מוצר ותפעול מאשרים מסלול תקין ויכולת להשהות פתיחת תשלומים תוך המשך טיפול בתשלומים שכבר התחילו.</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>שלושה סיכונים לפיילוט.</strong> חיוב כפול מטופל בשריון אטומי ובאידמפוטנטיות. כתיבת ליבה לא ודאית מטופלת באמצעות מזהה פעולה ובירור. עיכוב בתלות חיצונית מטופל באבני דרך מוקדמות, חוזים מוסכמים ועבודה מול מתאמים מדומים.</p>
+</section>
+<section class="section" id="ai-skills">
+  <h2>סקילי AI בתהליך הפיתוח</h2>
+  <p class="intro">ארבעה סקילים שמפורסמים במאגרים ציבוריים וזמינים לשימוש ללא רכישת הסקיל. כל אחד משמש למשימה מוגדרת ויש לו תוצר שאפשר לבדוק ולהסביר בראיון.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">סקיל</th><th scope="col">מתי משתמשים ומה בודקים</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>next-dev-loop</code></th><td>הסקיל הרשמי של Next.js לבדיקת שינויים באפליקציה שרצה. נעבור על נתיבי ה־App Router, נשווה בין מה שהדפדפן מציג לבין המידע משרת הפיתוח ונבדוק מסכי טעינה, שגיאה ו־Checkout ממתין. <a href="https://www.skills.sh/vercel/next.js/next-dev-loop">הסקיל של Next.js</a></td></tr>
+      <tr><th scope="row"><code>vercel-react-best-practices</code></th><td>בסקירת הקליינט נבדוק מה דורש רכיב לקוח, אילו קריאות עצמאיות אפשר לבצע במקביל ואיפה נכון להשתמש ברכיבים משותפים. תוצר הסקירה הוא שינוי נקודתי עם הסבר ובדיקה. <a href="https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/SKILL.md">הסקיל של Vercel</a></td></tr>
+      <tr><th scope="row"><code>security-threat-model</code></th><td>בסקירת הארכיטקטורה והקוד נבדוק את גבולות האמון ואת כללי מניעת חיוב כפול, הרשאת צפייה בסטטוס, אימות webhook והרשאת חסימה. כל סיכון מוביל לבקרה ולבדיקת קבלה עם נתוני דמו. <a href="https://github.com/openai/skills/blob/main/skills/.curated/security-threat-model/SKILL.md">הסקיל של OpenAI</a></td></tr>
+      <tr><th scope="row"><code>playwright-cli</code></th><td>נחקור את הזרימה בדפדפן ונאמת מצבי הצלחה וכשל. תרחישי הקבלה החוזרים יישמרו כבדיקות Playwright ב־TypeScript. <a href="https://playwright.dev/agent-cli/skills">הסקיל של Playwright</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="foot">בחלק ג׳ יישמרו ההפעלות והתוצאות בפועל, כולל הפרומפטים, בדיקה שבוצעה ודוגמה אמיתית להצעה שתוקנה או נדחתה. נריץ את הסקילים על סביבת הדמו ועל נתונים בדויים.</p>
+</section>
+</main>
+<footer class="shell">
+  <strong>PayBill · אפיון 1.0</strong>
+  <div class="sources" aria-label="תיעוד טכני">
+    <a href="https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core">.NET</a>
+    <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/yarp-overview">YARP</a>
+    <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation">Gateway Aggregation</a>
+    <a href="https://www.npgsql.org/efcore/">EF Core ו־PostgreSQL</a>
+    <a href="https://github.com/MapsterMapper/Mapster">Mapster</a>
+    <a href="https://playwright.dev/docs/intro">Playwright</a>
+    <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html">Cognito</a>
+    <a href="https://docs.stripe.com/payments/elements">רכיב תשלום מוטמע</a>
+  </div>
+</footer>
+</body>
+</html>

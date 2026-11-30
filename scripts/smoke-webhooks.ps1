@@ -59,6 +59,12 @@ if ($VerifyStorage) {
     $sql = "SELECT COUNT(*) FROM demo_core_settlements WHERE ""Id"" = '$attempt';"
     $count = docker compose exec -T postgres psql -U paybill -d paybill -Atc $sql
     if ($LASTEXITCODE -ne 0 -or $count -ne '1') { throw 'Expected exactly one committed legacy write despite timeout and replay.' }
+    $traceSql = "SELECT ""TraceId"" FROM payment_audit WHERE ""AttemptId"" = '$attempt' AND ""Event"" = 'ChargeConfirmed';"
+    $traceId = docker compose exec -T postgres psql -U paybill -d paybill -Atc $traceSql
+    if ($LASTEXITCODE -ne 0 -or $traceId -notmatch '^[0-9a-f]{32}$') { throw 'Missing audit trace identifier.' }
+    $logged = docker compose logs --no-color webhooks |
+        Where-Object { $_.Contains($traceId) -and $_.Contains('Verified event') }
+    if ($LASTEXITCODE -ne 0 -or !$logged) { throw 'The audit trace was not correlated with the Webhooks log.' }
 }
 
 'Webhook smoke passed.'

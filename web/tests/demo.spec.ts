@@ -42,7 +42,7 @@ test("three declines force an instrument change and operator block prevents anot
     await page.getByRole("button", { name: "אישור ותשלום" }).click();
     if (attempt < 2) await expect(page.getByText("ממתין לספק", { exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("alert")).toContainText("Choose another payment instrument");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Choose another payment instrument");
   await page.getByLabel("אמצעי תשלום").selectOption("wallet-demo-01");
   await page.getByRole("button", { name: "אישור ותשלום" }).click();
   await expect(page.getByText("ממתין לספק", { exact: true })).toBeVisible();
@@ -61,5 +61,28 @@ test("three declines force an instrument change and operator block prevents anot
   await expect(ops.getByText("CheckoutBlocked", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "ניסיון נוסף" }).click();
   await page.getByRole("button", { name: "אישור ותשלום" }).click();
-  await expect(page.getByRole("alert")).toContainText("Checkout is blocked");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Checkout is blocked");
+});
+
+test("a retry can complete even if an operator blocks future attempts while it is in flight", async ({ page }) => {
+  const bill = await begin(page);
+  await page.getByRole("button", { name: "דמה דחייה" }).click();
+  await expect(page.getByText("נדחה", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "ניסיון נוסף" }).click();
+  await page.getByLabel("אמצעי תשלום").selectOption("wallet-demo-01");
+  await page.getByRole("button", { name: "אישור ותשלום" }).click();
+  await expect(page.getByText("ממתין לספק", { exact: true })).toBeVisible();
+
+  const ops = await page.context().newPage();
+  await ops.goto("/operations-console");
+  await ops.getByRole("button", { name: "כניסה כמפעיל דמו" }).click();
+  await ops.getByLabel("חיפוש").fill(bill);
+  await ops.getByRole("button", { name: "סינון" }).click();
+  await expect(ops.getByRole("row")).toHaveCount(3);
+  await ops.getByRole("button", { name: "פרטים" }).first().click();
+  await ops.getByLabel("סיבת חסימה").fill("עצרנו ניסיונות חדשים");
+  await ops.getByRole("button", { name: "חסימת ניסיונות נוספים" }).click();
+  await expect(ops.getByText("CheckoutBlocked", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "דמה חיוב מוצלח" }).click();
+  await expect(page.getByText("הושלם", { exact: true })).toBeVisible();
 });
