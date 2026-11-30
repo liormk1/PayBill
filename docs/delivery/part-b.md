@@ -19,6 +19,8 @@ flowchart LR
 
 Start with the legacy gateway. Put reads and writes behind separate interfaces and keep payment state transitions inside Payments. Bound read retries and preserve an uncertain write result for reconciliation. The initial adapter work is estimated at 3–5 developer days after contracts and failure fixtures arrive. Moving reads later is another estimated 3–5 days for the adapter, contract tests, comparison and staged configuration change. Writes stay on the gateway. Waiting 6–9 months would miss the ten-week pilot. The sizing assumes usable interfaces and representative test data.
 
+Checkout resumes from an authenticated read of the customer's latest payment. The same read supports a new tab and does not initiate a charge. [Checkout requirements](../frontend/experience.md#ux-04)
+
 ## B2 · Ten-week pilot
 
 | Weeks | Work and dependencies |

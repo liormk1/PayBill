@@ -10,7 +10,9 @@ owner: Tech Lead
 
 PayBill מאפשר ללקוחות מזדמנים לשלם חשבונות, עם אישור מספק התשלומים ועדכון במערכת הליבה. מסוף התפעול מציג תשלומים ומאפשר לעצור ניסיונות נוספים ל־Checkout. גרסת 1.0 מתוכננת להדגמה מקומית עם נתונים מדומים.
 
-[גרסת HTML עם סקיצות הממשק](srs-v1.0.html)
+[גרסת HTML עם סקיצות הממשק](srs-v1.0.html) · [המשכיות התשלום בגרסת HTML](srs-v1.0.html#ux-04)
+
+דרישת המשכיות התשלום [UX-04](frontend/experience.md#ux-04) מקושרת ל[חוזה השחזור](interfaces/api-events.md#api-01), ל[בדיקת הבעלות](security/access-and-validation.md#sec-01) ול[קריטריוני הקבלה](verification/acceptance.md#ac-ux-04).
 
 | אזור | המסמך הקובע | שימוש במימוש |
 |---|---|---|
@@ -22,7 +24,7 @@ PayBill מאפשר ללקוחות מזדמנים לשלם חשבונות, עם �
 | חוזים | [נתיבי API ואירועים](interfaces/api-events.md) | שלושת הנתיבים במטלה, Swagger, התנהגות ספק וצרכני אירועים |
 | אבטחה | [זהות, הרשאות וקלט](security/access-and-validation.md) | לקוח, מפעיל, webhook, זהות שירות וסודות |
 | תפעול | [חוזה תפעולי לשירותים](operations/observability.md) | Audit, לוגים, traces, בדיקות בריאות וחקירת timeout |
-| קליינט | [Checkout, מסוף ו־Playbook](frontend/experience.md) | סקיצות, אינטראקציות, נגישות וסטטוסים |
+| קליינט | [Checkout, מסוף ו־Playbook](frontend/experience.md) | סקיצות, נגישות, [שחזור ועדכון סטטוס](frontend/experience.md#ux-04) |
 | בדיקות | [מטריצת קבלה](verification/acceptance.md) | מיפוי A1–C לדרישות ולבדיקות, כולל ההרחבות |
 | מימוש | [תוכנית ביצוע וגאנט](delivery/implementation-plan.md) | אפיקים, רכיבים, תלויות ושערי קבלה |
 | מסירה | [פיילוט, הרצה והגשה](delivery/pilot-and-submission.md) | תוכנית 10 שבועות, תוצרי הגשה והדגמה |

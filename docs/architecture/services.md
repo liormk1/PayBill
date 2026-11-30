@@ -42,7 +42,7 @@ flowchart TB
 | Payments | Checkout, הצעות מחיר, שריון, חיוב, מכונת מצבים, כתיבה ל־PostgreSQL ו־Audit. | [PAY-01 עד PAY-06](../domain/payments.md), [API-03](../interfaces/api-events.md#api-03) |
 | Webhooks | שירות נפרד לקליטה ואימות חתימה, העברת אירוע מאומת ואישור קבלה רק אחרי שמירה עמידה. | [API-02](../interfaces/api-events.md#api-02), [SEC-02](../security/access-and-validation.md#sec-02) |
 | Operations | חיפוש, רשימות, אגרגציות וציר זמן בהרשאת קריאה למסד. פעולת חסימה מועברת ל־Payments. | [PAY-06](../domain/payments.md#pay-06), [UX-02](../frontend/experience.md#ux-02) |
-| Web | אפליקציית Next.js עם Checkout, מסוף ו־Playbook. גישה לחוזי המערכת דרך ה־Gateway. | [חוויית משתמש](../frontend/experience.md), [SEC-01](../security/access-and-validation.md#sec-01) |
+| Web | אפליקציית Next.js עם Checkout, מסוף ו־Playbook. שחזור תשלום ועדכון סטטוס באמצעות קריאות ל־Payments דרך ה־Gateway. | [חוויית משתמש](../frontend/experience.md), [UX-04](../frontend/experience.md#ux-04), [SEC-01](../security/access-and-validation.md#sec-01) |
 
 ### ARCH-02
 
