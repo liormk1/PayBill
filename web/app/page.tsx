@@ -1,7 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { api, demoToken, labels, money, type Checkout, type Payment, type Quote } from "../lib/demo-api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError, api, demoToken, labels, money, type Checkout, type Payment, type Quote } from "../lib/demo-api";
+import { isAwaitingUpdate, usePaymentStatus } from "../lib/use-payment-status";
+
+const statusDetails: Record<string, string> = {
+  WaitingForProvider: "בקשת התשלום נשלחה. מחכים לתשובה מספק התשלומים.",
+  ChargedAwaitingCore: "הספק אישר את החיוב. עדכון החשבון עדיין ממתין לאישור הליבה.",
+  Completed: "התשלום אושר והחשבון עודכן.",
+  Declined: "הספק דחה את התשלום. אפשר לנסות שוב או לבחור אמצעי אחר.",
+};
+const storageKey = "paybill.checkout.v1";
+type SavedCheckout = { checkout?: Checkout; quote?: Quote; instrument: string; paymentId?: string };
+
+function Spinner() {
+  return <span className="checkout-spinner" aria-hidden="true" />;
+}
 
 export default function Home() {
   const [billId, setBillId] = useState("");
@@ -12,11 +26,77 @@ export default function Home() {
   const [payment, setPayment] = useState<Payment>();
   const [busy, setBusy] = useState(false);
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [restoring, setRestoring] = useState(false);
+  const [restorationDelayed, setRestorationDelayed] = useState(false);
   const [error, setError] = useState("");
   const token = useRef<string | undefined>(undefined);
   const reservationKey = useRef<{ request: string; id: string } | undefined>(undefined);
   const locked = useRef(false);
+  useEffect(() => {
+    const abort = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let saved: SavedCheckout | undefined;
+    try {
+      const item = sessionStorage.getItem(storageKey);
+      if (item) saved = JSON.parse(item) as SavedCheckout;
+    } catch { /* The checkout can still run without browser storage. */ }
+    if (saved?.checkout) {
+      setCheckout(saved.checkout);
+      setBillId(saved.checkout.billId);
+      setInstrument(saved.instrument);
+      if (saved.quote) {
+        setCurrency(saved.quote.currency);
+        setQuote(saved.quote);
+      }
+    }
+    const paymentId = saved?.paymentId;
+    if (paymentId) {
+      setRestoring(true);
+      async function restore() {
+        try {
+          token.current ??= await demoToken("customer-a");
+          if (abort.signal.aborted) return;
+          const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(4_000)]);
+          const latest = await api<Payment>(`/payments/${paymentId}`, token.current, undefined, undefined, signal);
+          if (abort.signal.aborted) return;
+          setPayment(latest);
+          setRestoring(false);
+          setMounted(true);
+        } catch (error) {
+          if (abort.signal.aborted) return;
+          if (error instanceof ApiError && error.status === 404) {
+            setCheckout(undefined);
+            setQuote(undefined);
+            setBillId("");
+            setError("התשלום השמור כבר לא נמצא. אפשר לפתוח תשלום חדש.");
+            setRestoring(false);
+            setMounted(true);
+            return;
+          }
+          setRestorationDelayed(true);
+          timer = setTimeout(restore, 3_000);
+        }
+      }
+      void restore();
+    } else {
+      setMounted(true);
+    }
+    return () => { abort.abort(); clearTimeout(timer); };
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || restoring) return;
+    try {
+      if (!checkout && !payment) sessionStorage.removeItem(storageKey);
+      else sessionStorage.setItem(storageKey, JSON.stringify({ checkout, quote, instrument, paymentId: payment?.id }));
+    } catch { /* Storage is optional. */ }
+  }, [mounted, restoring, checkout, quote, instrument, payment?.id]);
+
+  const applyStatus = useCallback((next: Payment) => {
+    setPayment(current => current?.id === next.id ? next : current);
+  }, []);
+  const connectionDelayed = usePaymentStatus(payment?.id, payment?.status, token.current, applyStatus);
+  const awaiting = isAwaitingUpdate(payment?.status);
 
   async function run(action: (token: string) => Promise<void>) {
     if (locked.current) return;
@@ -60,14 +140,18 @@ export default function Home() {
     if (!payment) return;
     return run(async (t) => {
       await api<void>("/webhooks/demo", t, { paymentId: payment.id, outcome });
-      setPayment(await api<Payment>(`/payments/${payment.id}`, t));
     });
   }
 
   return (
-    <main className="shell checkout">
-      <h1>תשלום חשבון</h1>
-      <div className="card form">
+    <main className="shell checkout-workspace">
+      <div className="checkout-heading">
+        <h1>תשלום חשבון</h1>
+        <p className="muted">בדקו את סכום החשבון לפני אישור התשלום.</p>
+      </div>
+      <div className="checkout-grid">
+      <section className="card form checkout-form" aria-label="פרטי התשלום" aria-busy={busy || restoring}>
+        <h2>{payment ? "פרטי הבקשה" : quote ? "אישור התשלום" : "פרטי החשבון"}</h2>
         <label>מזהה חשבון
           <input dir="ltr" placeholder="BILL-100" value={billId} disabled={!mounted || busy || !!checkout} onChange={(e) => setBillId(e.target.value)} />
         </label>
@@ -80,38 +164,53 @@ export default function Home() {
             <option value="ILS">שקל (ILS)</option><option value="USD">דולר (USD)</option><option value="EUR">אירו (EUR)</option>
           </select>
         </label>
-        {checkout && <p className="muted">סכום החשבון: {money(checkout.billAmountMinor, checkout.billCurrency)}</p>}
-        {!quote && <button className="primary" disabled={busy || !billId.trim()} onClick={loadQuote}>הצגת סכום לחיוב</button>}
+        {!quote && <button className="primary" disabled={!mounted || busy || !billId.trim()} onClick={loadQuote}>{busy && <Spinner />}הצגת סכום לחיוב</button>}
         {quote && <>
-          <div className="total"><span>הסכום לחיוב</span><strong>{money(quote.amountMinor, quote.currency)}</strong></div>
           <label>אמצעי תשלום
             <select value={instrument} disabled={busy || !!payment} onChange={(e) => setInstrument(e.target.value)}>
               <option value="card-demo-4242">כרטיס דמו •••• 4242</option>
               <option value="wallet-demo-01">ארנק דמו</option>
             </select>
           </label>
-          {!payment && <button className="primary" disabled={busy} onClick={pay}>אישור ותשלום</button>}
-          {!payment && <button disabled={busy} onClick={loadQuote}>רענון הצעת מחיר</button>}
         </>}
-        {payment && <section className="notice" aria-live="polite">
-          <strong>{labels[payment.status]}</strong>
-          <small dir="ltr">{payment.id}</small>
-          {payment.status === "WaitingForProvider" && <div className="chips">
-            <button disabled={busy} onClick={() => provider("charged")}>דמה חיוב מוצלח</button>
-            <button disabled={busy} onClick={() => provider("declined")}>דמה דחייה</button>
-          </div>}
-          {payment.status === "Declined" && <button disabled={busy} onClick={() => {
+        {payment?.status === "Declined" && <button className="primary" disabled={busy} onClick={() => {
             reservationKey.current = undefined;
             setPayment(undefined);
             setError("");
           }}>ניסיון נוסף</button>}
-          <button disabled={busy} onClick={() => run(async (t) => setPayment(await api<Payment>(`/payments/${payment.id}`, t)))}>רענון סטטוס</button>
-        </section>}
         {error && <p className="error" role="alert">{error}</p>}
-        {checkout && <button className="text-button" disabled={busy} onClick={() => {
+        {checkout && <button className="text-button" disabled={!mounted || busy} onClick={() => {
           setCheckout(undefined); setQuote(undefined); setPayment(undefined); setBillId(""); setError("");
           reservationKey.current = undefined;
         }}>התחלת Checkout חדש</button>}
+      </section>
+      <aside className="checkout-summary">
+        <section className="card summary-card">
+          <h2>סיכום לתשלום</h2>
+          {checkout && <div className="summary-row"><span>סכום החשבון</span><bdi>{money(checkout.billAmountMinor, checkout.billCurrency)}</bdi></div>}
+          <div className="summary-total"><span>הסכום לחיוב</span><strong><bdi>{quote ? money(quote.amountMinor, quote.currency) : "—"}</bdi></strong></div>
+          {restoring && <div className="payment-status" role="status"><Spinner /> {restorationDelayed ? "עדיין מנסים להתחבר לשרת כדי לשחזר את התשלום." : "משחזרים את התשלום מהשרת…"}</div>}
+          {quote && !payment && !restoring && <div className="summary-actions">
+            <button className="primary" disabled={!mounted || busy} onClick={pay}>{busy && <Spinner />}אישור ותשלום</button>
+            <button className="text-button" disabled={!mounted || busy} onClick={loadQuote}>רענון הצעת מחיר</button>
+          </div>}
+          {payment && <div className="payment-status" data-status={payment.status}>
+            <div role="status" aria-live="polite" aria-atomic="true">
+              <strong>{awaiting && <Spinner />}{labels[payment.status] ?? payment.status}</strong>
+              <p>{statusDetails[payment.status]}</p>
+              {awaiting && <small className="tracking">{connectionDelayed ? "החיבור לשרת מתעכב. ננסה שוב אוטומטית." : "הסטטוס מתעדכן אוטומטית"}</small>}
+            </div>
+            <small className="payment-reference">אסמכתה <bdi>{payment.id}</bdi></small>
+          </div>}
+        </section>
+        {payment?.status === "WaitingForProvider" && <section className="demo-tools" aria-label="סימולטור ספק תשלומים">
+          <h2>סימולטור ספק תשלומים</h2>
+          <div className="chips">
+            <button disabled={busy} onClick={() => provider("charged")}>דמה חיוב מוצלח</button>
+            <button disabled={busy} onClick={() => provider("declined")}>דמה דחייה</button>
+          </div>
+        </section>}
+      </aside>
       </div>
     </main>
   );

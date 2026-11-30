@@ -62,6 +62,8 @@ pwsh -File .\scripts\run-service.ps1 -Service payments
 
 Open `http://127.0.0.1:5100`. Click **חשבון דמו חדש** for a fresh fixture or **Timeout בעדכון הליבה** to simulate a committed core write with a lost acknowledgement. Select a currency, request the quote and confirm payment. Choose a provider outcome. Three declines for the same card require a different instrument. The Operations console is at `/operations-console`. Sign in as the demo operator, search by the bill reference, open details and review Audit or block additional attempts.
 
+The Checkout polls the existing payment status endpoint while it is waiting for the provider or core. It pauses in a hidden tab, stops at a terminal state, and restores the current payment from the server when the same tab returns. The provider simulator is shown separately from payment controls.
+
 ```powershell
 ./scripts/smoke-payments.ps1 -VerifyProviderLog
 ./scripts/smoke-webhooks.ps1 -VerifyStorage

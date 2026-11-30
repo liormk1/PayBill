@@ -19,6 +19,29 @@ test("checkout completes through the signed provider demo", async ({ page }) => 
   await expect(page.getByText("הושלם", { exact: true })).toBeVisible();
 });
 
+test("restores the active payment with a loader and pulls an externally updated status", async ({ page }) => {
+  await begin(page);
+  const paymentId = await page.locator(".payment-reference bdi").innerText();
+  await page.waitForFunction(id => sessionStorage.getItem("paybill.checkout.v1")?.includes(id), paymentId);
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  await page.route(`**/api/paybill/payments/${paymentId}`, async route => { await wait; await route.continue(); }, { times: 1 });
+  await page.reload();
+  await expect(page.getByText("משחזרים את התשלום מהשרת…")).toBeVisible();
+  await expect(page.getByRole("button", { name: "רענון סטטוס" })).toHaveCount(0);
+  release();
+  await expect(page.getByText("ממתין לספק", { exact: true })).toBeVisible();
+  const auth = await page.request.post("/_dev/tokens/customer-a");
+  const { accessToken } = await auth.json();
+  const outcome = await page.request.post("/webhooks/demo", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    data: { paymentId, outcome: "charged" },
+  });
+  expect(outcome.ok()).toBeTruthy();
+  await expect(page.getByText("הושלם", { exact: true })).toBeVisible();
+  await expect(page.getByText("הסטטוס מתעדכן אוטומטית")).toHaveCount(0);
+});
+
 test("core acknowledgement timeout appears in operations audit", async ({ page }) => {
   const bill = await begin(page, { slow: true });
   await page.getByRole("button", { name: "דמה חיוב מוצלח" }).click();
@@ -59,6 +82,7 @@ test("three declines force an instrument change and operator block prevents anot
   await ops.getByLabel("סיבת חסימה").fill("בדיקת דמו אוטומטית");
   await ops.getByRole("button", { name: "חסימת ניסיונות נוספים" }).click();
   await expect(ops.getByText("CheckoutBlocked", { exact: true })).toBeVisible();
+  await page.bringToFront();
   await page.getByRole("button", { name: "ניסיון נוסף" }).click();
   await page.getByRole("button", { name: "אישור ותשלום" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Checkout is blocked");
@@ -83,6 +107,7 @@ test("a retry can complete even if an operator blocks future attempts while it i
   await ops.getByLabel("סיבת חסימה").fill("עצרנו ניסיונות חדשים");
   await ops.getByRole("button", { name: "חסימת ניסיונות נוספים" }).click();
   await expect(ops.getByText("CheckoutBlocked", { exact: true })).toBeVisible();
+  await page.bringToFront();
   await page.getByRole("button", { name: "דמה חיוב מוצלח" }).click();
   await expect(page.getByText("הושלם", { exact: true })).toBeVisible();
 });

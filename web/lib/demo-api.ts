@@ -4,10 +4,15 @@ export type Payment = components["schemas"]["PaymentResponse"];
 export type Checkout = { id: string; billId: string; billAmountMinor: number; billCurrency: string };
 export type Quote = { id: string; currency: string; amountMinor: number; baseRate: number; margin: number; rounding: string; expiresAt: string };
 
-export async function api<T>(path: string, token?: string, body?: object, key?: string): Promise<T> {
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string) { super(message); }
+}
+
+export async function api<T>(path: string, token?: string, body?: object, key?: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api/paybill${path}`, {
     method: body === undefined ? "GET" : "POST",
     cache: "no-store",
+    signal,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body ? { "Content-Type": "application/json" } : {}),
@@ -17,7 +22,7 @@ export async function api<T>(path: string, token?: string, body?: object, key?: 
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
-    throw new Error(problem?.title ?? `הפעולה נדחתה (${response.status})`);
+    throw new ApiError(response.status, problem?.title ?? `הפעולה נדחתה (${response.status})`);
   }
   const data = await response.text();
   return data ? JSON.parse(data) as T : undefined as T;

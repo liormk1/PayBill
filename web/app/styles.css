@@ -10,6 +10,36 @@ nav { display: flex; column-gap: 18px; flex-wrap: wrap; }
 nav a, .brand { color: inherit; }
 .shell { width: min(1100px, calc(100% - 32px)); margin: 32px auto; }
 .checkout { max-width: 560px; }
+.checkout-workspace { max-width: 940px; }
+.checkout-heading { margin-block: 0 22px; }
+.checkout-heading h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.025em; margin-bottom: 3px; }
+.checkout-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr); gap: 18px; align-items: start; }
+.checkout-form, .summary-card { padding: clamp(16px, 3vw, 25px); }
+.checkout-form h2, .summary-card h2 { font-size: 19px; margin-bottom: 0; }
+.checkout-form label input, .checkout-form label select { width: 100%; }
+.checkout-form .chips button { min-height: 36px; padding: 5px 9px; font-size: 13px; color: var(--muted); }
+.checkout-summary { display: grid; gap: 12px; min-width: 0; }
+.summary-card { display: grid; gap: 12px; }
+.summary-row, .summary-total { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+.summary-row { color: var(--muted); font-size: 14px; }
+.summary-total { padding: 10px 12px; border-radius: 8px; background: #e8f2ed; }
+.summary-total strong { font-size: clamp(21px, 3vw, 27px); white-space: nowrap; }
+.summary-actions { display: grid; gap: 4px; }
+.summary-actions .text-button { justify-self: center; font-size: 14px; }
+.payment-status { border-radius: 8px; padding: 12px; background: #eef4f1; color: #234638; }
+.payment-status[data-status="Completed"] { background: #e5f4eb; color: #114c32; }
+.payment-status[data-status="ChargedAwaitingCore"] { background: #fff4dc; color: #714712; }
+.payment-status[data-status="Declined"] { background: #fce9ea; color: #861f2c; }
+.payment-status p { margin: 3px 0; font-size: 14px; }
+.tracking, .payment-reference { display: block; font-size: 12px; }
+.checkout-spinner { display: inline-block; width: 14px; height: 14px; margin-inline-end: 7px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; vertical-align: -.12em; animation: checkout-spin .9s linear infinite; }
+@keyframes checkout-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .checkout-spinner { animation: none; } }
+.payment-reference { margin-top: 7px; color: inherit; }
+.demo-tools { border: 1px dashed #bdcdc3; border-radius: 8px; padding: 12px; }
+.demo-tools h2 { font-size: 14px; color: var(--muted); margin-bottom: 5px; }
+.demo-tools button { font-size: 13px; }
+@media (max-width: 650px) { .checkout-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
 .form { display: grid; gap: 15px; }
 h1, h2, h3, p { margin: 0 0 10px; }
