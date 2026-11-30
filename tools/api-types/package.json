@@ -1,0 +1,12 @@
+{
+  "name": "paybill-api-types",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "payments": "openapi-typescript http://127.0.0.1:5101/openapi/v1.json -o ../../web/lib/api/payments.generated.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

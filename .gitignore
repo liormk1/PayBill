@@ -1,0 +1,10 @@
+/.tools/
+/.env
+**/bin/
+**/obj/
+**/node_modules/
+**/.next/
+/web/next-env.d.ts
+/web/*.tsbuildinfo
+/web/test-results/
+/web/playwright-report/

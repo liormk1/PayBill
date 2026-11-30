@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../PayBill.ServiceDefaults/PayBill.ServiceDefaults.csproj" />
+    <ProjectReference Include="../PayBill.Infrastructure/PayBill.Infrastructure.csproj" />
+    <ProjectReference Include="../PayBill.Contracts/PayBill.Contracts.csproj" />
+    <PackageReference Include="Mapster" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

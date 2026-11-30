@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../PayBill.ServiceDefaults/PayBill.ServiceDefaults.csproj" />
+    <ProjectReference Include="../PayBill.Contracts/PayBill.Contracts.csproj" />
+  </ItemGroup>
+</Project>

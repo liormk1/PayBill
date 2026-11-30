@@ -1,0 +1,97 @@
+name: paybill
+
+x-dotnet-development: &dotnet-development
+  ASPNETCORE_ENVIRONMENT: Development
+  ASPNETCORE_HTTP_PORTS: "8080"
+
+x-postgres-connection: &postgres-connection
+  ConnectionStrings__PayBill: "Host=postgres;Database=paybill;Username=paybill;Password=${PAYBILL_POSTGRES_PASSWORD:?Set PAYBILL_POSTGRES_PASSWORD in paybill/.env}"
+
+services:
+  postgres:
+    image: postgres:19.0
+    environment:
+      POSTGRES_DB: paybill
+      POSTGRES_USER: paybill
+      POSTGRES_PASSWORD: ${PAYBILL_POSTGRES_PASSWORD:?Set PAYBILL_POSTGRES_PASSWORD in paybill/.env}
+    ports:
+      - "127.0.0.1:${PAYBILL_POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "paybill", "-d", "paybill"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  payments:
+    build:
+      context: .
+      dockerfile: docker/Dotnet.Dockerfile
+      args: { PROJECT: PayBill.Payments.Api }
+    environment:
+      <<: [*dotnet-development, *postgres-connection]
+      Auth__DemoSigningKey: "${PAYBILL_DEMO_SIGNING_KEY:-}"
+      Internal__ServiceKey: "${PAYBILL_SERVICE_KEY:-}"
+      Operations__ReaderPassword: "${PAYBILL_OPERATIONS_PASSWORD:-}"
+    ports:
+      - "127.0.0.1:5101:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  webhooks:
+    build:
+      context: .
+      dockerfile: docker/Dotnet.Dockerfile
+      args: { PROJECT: PayBill.Webhooks.Api }
+    environment:
+      <<: *dotnet-development
+      Auth__DemoSigningKey: "${PAYBILL_DEMO_SIGNING_KEY:-}"
+      Internal__ServiceKey: "${PAYBILL_SERVICE_KEY:-}"
+      Provider__WebhookKey: "${PAYBILL_WEBHOOK_KEY:-}"
+      Services__payments: http://payments:8080
+    ports:
+      - "127.0.0.1:5102:8080"
+
+  operations:
+    build:
+      context: .
+      dockerfile: docker/Dotnet.Dockerfile
+      args: { PROJECT: PayBill.Operations.Api }
+    environment:
+      <<: *dotnet-development
+      ConnectionStrings__PayBill: "Host=postgres;Database=paybill;Username=paybill_operations;Password=${PAYBILL_OPERATIONS_PASSWORD:-}"
+      Auth__DemoSigningKey: "${PAYBILL_DEMO_SIGNING_KEY:-}"
+      Services__payments: http://payments:8080
+    ports:
+      - "127.0.0.1:5103:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dotnet.Dockerfile
+      args: { PROJECT: PayBill.Gateway }
+    environment:
+      <<: *dotnet-development
+      Services__payments: http://payments:8080
+      Services__webhooks: http://webhooks:8080
+      Services__operations: http://operations:8080
+      Services__web: http://web:3000
+    ports:
+      - "127.0.0.1:5100:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      PAYBILL_GATEWAY_URL: http://gateway:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  postgres-data:

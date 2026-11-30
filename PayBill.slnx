@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PayBill.Domain/PayBill.Domain.csproj" />
+    <Project Path="src/PayBill.Application/PayBill.Application.csproj" />
+    <Project Path="src/PayBill.Infrastructure/PayBill.Infrastructure.csproj" />
+    <Project Path="src/PayBill.Contracts/PayBill.Contracts.csproj" />
+    <Project Path="src/PayBill.ServiceDefaults/PayBill.ServiceDefaults.csproj" />
+    <Project Path="src/PayBill.Gateway/PayBill.Gateway.csproj" />
+    <Project Path="src/PayBill.Payments.Api/PayBill.Payments.Api.csproj" />
+    <Project Path="src/PayBill.Webhooks.Api/PayBill.Webhooks.Api.csproj" />
+    <Project Path="src/PayBill.Operations.Api/PayBill.Operations.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PayBill.Domain.Tests/PayBill.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
