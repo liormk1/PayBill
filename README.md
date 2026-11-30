@@ -67,12 +67,13 @@ The Checkout polls the payment status endpoint while it is waiting for the provi
 ```powershell
 ./scripts/smoke-payments.ps1 -VerifyProviderLog
 ./scripts/smoke-webhooks.ps1 -VerifyStorage
+./scripts/smoke-validation.ps1
 dotnet test --project tests/PayBill.Domain.Tests/PayBill.Domain.Tests.csproj
 npm ci --prefix web
 npm exec --prefix web -- playwright install chromium
 npm run --prefix web test:e2e
 ```
 
-Set `PAYBILL_BROWSER_CHANNEL=chrome` to use installed Chrome. Unit tests cover state transitions and rounding. The API smoke checks cover real PostgreSQL reservation, signed webhook outcomes and authorization. Playwright exercises the same Gateway on desktop and mobile viewports.
+Set `PAYBILL_BROWSER_CHANNEL=chrome` to use installed Chrome. Unit tests cover state transitions and currency boundaries. The integration scripts cover reservations, authorization, input validation and signed webhooks. Run `smoke-validation.ps1` against the local Compose stack. It checks invalid requests through the Gateway and confirms payment counts in PostgreSQL. Playwright exercises the same Gateway on desktop and mobile viewports. See the [acceptance matrix](docs/verification/acceptance.md#ac-sec-03).
 
 The demo uses fake provider and core adapters. The timeout fixture intentionally stays pending for operations review. Live processing, automated reconciliation and cloud event delivery are described in the SRS as follow-on work.

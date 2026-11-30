@@ -12,7 +12,8 @@ internal static class CheckoutEndpoints
     public static void MapCheckouts(this WebApplication app)
     {
         var routes = app.MapGroup("/checkouts").RequireAuthorization("PaymentCustomer");
-        routes.MapPost("", CreateAsync);
+        routes.MapPost("", CreateAsync).Produces<CheckoutResumeDetails>().ProducesValidationProblem().ProducesProblem(409)
+            .ProducesProblem(503);
         routes.MapPost("/{id:guid}/quotes", QuoteAsync);
         app.MapPost("/internal/operations/{id:guid}/block", BlockAsync)
             .RequireAuthorization("PaymentsOperator").ExcludeFromDescription();
@@ -22,10 +23,11 @@ internal static class CheckoutEndpoints
         ILegacyBillReader bills, PaymentDbContext db, CancellationToken ct)
     {
         var reference = request.BillId?.Trim().ToUpperInvariant();
-        if (reference is not { Length: > 0 and <= 64 })
-            return Results.BadRequest();
+        if (!PaymentEndpoints.IsValidBillReference(reference))
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+                { ["billId"] = ["Provide a bill reference with 1–64 letters, digits or hyphens."] });
         PayableBill? bill;
-        try { bill = await bills.GetAsync(reference, ct); }
+        try { bill = await bills.GetAsync(reference!, ct); }
         catch (TimeoutException) { return Results.Problem(statusCode: 503, title: "Bill validation temporarily unavailable"); }
         if (bill is null || !bill.IsPayable)
             return Results.Problem(statusCode: 409, title: "Bill is not payable");
@@ -36,7 +38,8 @@ internal static class CheckoutEndpoints
         };
         db.Checkouts.Add(checkout);
         await db.SaveChangesAsync(ct);
-        return Results.Ok(new { checkout.Id, checkout.BillId, checkout.BillAmountMinor, checkout.BillCurrency });
+        return Results.Ok(new CheckoutResumeDetails(checkout.Id, checkout.BillId, checkout.BillAmountMinor,
+            checkout.BillCurrency));
     }
 
     private static async Task<IResult> QuoteAsync(Guid id, QuoteRequest request, ClaimsPrincipal user,

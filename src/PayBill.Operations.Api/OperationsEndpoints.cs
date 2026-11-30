@@ -10,8 +10,8 @@ internal static class OperationsEndpoints
     public static void MapOperations(this WebApplication app)
     {
         var routes = app.MapGroup("/operations").RequireAuthorization("PaymentsOperator");
-        routes.MapGet("/payments", ListAsync);
-        routes.MapGet("/summary", SummaryAsync);
+        routes.MapGet("/payments", ListAsync).Produces(400);
+        routes.MapGet("/summary", SummaryAsync).Produces(400);
         routes.MapGet("/checkouts/{id:guid}", DetailsAsync);
         routes.MapPost("/checkouts/{id:guid}/block", BlockAsync);
     }
@@ -69,7 +69,8 @@ internal static class OperationsEndpoints
     private static bool TryFilter(Filters f, PaymentDbContext db, out IQueryable<Payment> query)
     {
         query = db.Payments.AsNoTracking();
-        if (f.Search is { Length: > 64 } || f.From > f.To || f.Method is not (null or "card" or "wallet"))
+        if (f.Search is { Length: > 64 } || f.From > f.To || f.Method is not (null or "card" or "wallet")
+            || f.Sort is not (null or "createdAt"))
             return false;
         if (!string.IsNullOrWhiteSpace(f.Search))
         {
@@ -82,7 +83,7 @@ internal static class OperationsEndpoints
             query = query.Where(p => p.Method == f.Method);
         if (f.Status is not null)
         {
-            if (!Enum.TryParse<PaymentStatus>(f.Status, out var status) || status.ToString() != f.Status)
+            if (!Enum.TryParse<PaymentStatus>(f.Status, out var status) || !Enum.IsDefined(status) || status.ToString() != f.Status)
                 return false;
             query = query.Where(p => p.Status == status);
         }
@@ -93,5 +94,6 @@ internal static class OperationsEndpoints
         return true;
     }
 
-    private sealed record Filters(string? Search, string? Status, string? Method, DateTimeOffset? From, DateTimeOffset? To);
+    private sealed record Filters(string? Search, string? Status, string? Method, DateTimeOffset? From, DateTimeOffset? To,
+        string? Sort);
 }

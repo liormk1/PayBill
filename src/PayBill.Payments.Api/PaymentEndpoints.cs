@@ -29,7 +29,7 @@ internal static partial class PaymentEndpoints
         var errors = new Dictionary<string, string[]>();
         if (key is not { Length: 1 } || !IdempotencyKeyPattern().IsMatch(key[0]))
             errors["Idempotency-Key"] = ["Provide one key with 1–128 URL-safe characters."];
-        if (billId is null || !BillPattern().IsMatch(billId))
+        if (!IsValidBillReference(billId))
             errors["billId"] = ["Provide a bill reference with 1–64 letters, digits or hyphens."];
         if (currency is not ("ILS" or "USD" or "EUR"))
             errors["currency"] = ["Select ILS, USD or EUR."];
@@ -90,6 +90,8 @@ internal static partial class PaymentEndpoints
 
     [GeneratedRegex("\\A[A-Z0-9-]{1,64}\\z", RegexOptions.CultureInvariant)]
     private static partial Regex BillPattern();
+
+    internal static bool IsValidBillReference(string? reference) => reference is not null && BillPattern().IsMatch(reference);
 
     [GeneratedRegex("\\A[a-z0-9-]{1,64}\\z", RegexOptions.CultureInvariant)]
     private static partial Regex InstrumentPattern();

@@ -25,7 +25,7 @@ PayBill מאפשר ללקוחות מזדמנים לשלם חשבונות, עם �
 | אבטחה | [זהות, הרשאות וקלט](security/access-and-validation.md) | לקוח, מפעיל, webhook, זהות שירות וסודות |
 | תפעול | [חוזה תפעולי לשירותים](operations/observability.md) | Audit, לוגים, traces, בדיקות בריאות וחקירת timeout |
 | קליינט | [Checkout, מסוף ו־Playbook](frontend/experience.md) | סקיצות, נגישות, [שחזור ועדכון סטטוס](frontend/experience.md#ux-04) |
-| בדיקות | [מטריצת קבלה](verification/acceptance.md) | מיפוי A1–C לדרישות ולבדיקות, כולל ההרחבות |
+| בדיקות | [מטריצת קבלה](verification/acceptance.md) | מיפוי A1–C לדרישות ולבדיקות, כולל [ולידציה וערכי קצה](verification/acceptance.md#ac-sec-03) |
 | מימוש | [תוכנית ביצוע וגאנט](delivery/implementation-plan.md) | אפיקים, רכיבים, תלויות ושערי קבלה |
 | מסירה | [פיילוט, הרצה והגשה](delivery/pilot-and-submission.md) | תוכנית 10 שבועות, תוצרי הגשה והדגמה |
 | עבודה עם AI | [סקילים ותיעוד עבודה](delivery/ai-workflow.md) | ארבעה סקילים, תוצרים מתוכננים וראיות לחלק ג׳ |

@@ -11,6 +11,7 @@ const statusDetails: Record<string, string> = {
   Declined: "הספק דחה את התשלום. אפשר לנסות שוב או לבחור אמצעי אחר.",
 };
 type CurrentPayment = { checkout?: Checkout; quote?: Quote; instrument: string; payment: Payment };
+const billReferencePattern = /^[A-Za-z0-9-]{1,64}$/;
 
 function Spinner() {
   return <span className="checkout-spinner" aria-hidden="true" />;
@@ -101,6 +102,8 @@ export default function Home() {
   }, []);
   const connectionDelayed = usePaymentStatus(payment?.id, payment?.status, signedIn, applyStatus, sessionChanged);
   const awaiting = isAwaitingUpdate(payment?.status);
+  const normalizedBillId = billId.trim();
+  const invalidBillId = normalizedBillId.length > 0 && !billReferencePattern.test(normalizedBillId);
 
   async function run(action: (signal: AbortSignal) => Promise<void>) {
     if (locked.current) return;
@@ -131,10 +134,11 @@ export default function Home() {
   }
 
   function loadQuote() {
+    if (!checkout && !billReferencePattern.test(normalizedBillId)) return;
     return run(async (signal) => {
       let active = checkout;
       if (!active) {
-        active = await api<Checkout>("/checkouts", undefined, { billId }, undefined, signal);
+        active = await api<Checkout>("/checkouts", undefined, { billId: normalizedBillId }, undefined, signal);
         if (signal.aborted) return;
         setCheckout(active);
       }
@@ -188,8 +192,11 @@ export default function Home() {
       <section className="card form checkout-form" aria-label="פרטי התשלום" aria-busy={busy || restoring}>
         <h2>{payment ? "פרטי הבקשה" : quote ? "אישור התשלום" : "פרטי החשבון"}</h2>
         <label>מזהה חשבון
-          <input dir="ltr" placeholder="BILL-100" value={billId} disabled={busy || !!checkout || !!payment} onChange={(e) => setBillId(e.target.value)} />
+          <input dir="ltr" placeholder="BILL-100" value={billId} disabled={busy || !!checkout || !!payment}
+            aria-invalid={invalidBillId} aria-describedby={invalidBillId ? "bill-id-error" : undefined}
+            onChange={(e) => { setBillId(e.target.value); setError(""); }} />
         </label>
+        {invalidBillId && <p id="bill-id-error" className="error" role="alert">מזהה חשבון חייב להכיל 1–64 אותיות באנגלית, ספרות או מקפים.</p>}
         <div className="chips" aria-label="חשבונות לדוגמה">
           <button disabled={busy || !!checkout || !!payment} onClick={() => setBillId(`BILL-DEMO-${crypto.randomUUID().replaceAll("-", "")}`)}>חשבון דמו חדש</button>
           <button disabled={busy || !!checkout || !!payment} onClick={() => setBillId(`BILL-SLOW-${crypto.randomUUID().replaceAll("-", "")}`)}>Timeout בעדכון הליבה</button>
@@ -199,7 +206,7 @@ export default function Home() {
             <option value="ILS">שקל (ILS)</option><option value="USD">דולר (USD)</option><option value="EUR">אירו (EUR)</option>
           </select>
         </label>
-        {!quote && !payment && <button className="primary" disabled={busy || !billId.trim()} onClick={loadQuote}>{busy && <Spinner />}הצגת סכום לחיוב</button>}
+        {!quote && !payment && <button className="primary" disabled={busy || !normalizedBillId || invalidBillId} onClick={loadQuote}>{busy && <Spinner />}הצגת סכום לחיוב</button>}
         {quote && <>
           <label>אמצעי תשלום
             <select value={instrument} disabled={busy || !!payment} onChange={(e) => setInstrument(e.target.value)}>
