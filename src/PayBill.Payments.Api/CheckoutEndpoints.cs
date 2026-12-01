@@ -14,7 +14,8 @@ internal static class CheckoutEndpoints
         var routes = app.MapGroup("/checkouts").RequireAuthorization("PaymentCustomer");
         routes.MapPost("", CreateAsync).Produces<CheckoutResumeDetails>().ProducesValidationProblem().ProducesProblem(409)
             .ProducesProblem(503);
-        routes.MapPost("/{id:guid}/quotes", QuoteAsync);
+        routes.MapPost("/{id:guid}/quotes", QuoteAsync).Produces<QuoteResponse>()
+            .Produces(400).Produces(404).Produces(409);
         app.MapPost("/internal/operations/{id:guid}/block", BlockAsync)
             .RequireAuthorization("PaymentsOperator").ExcludeFromDescription();
     }
@@ -70,7 +71,8 @@ internal static class CheckoutEndpoints
         };
         db.Quotes.Add(quote);
         await db.SaveChangesAsync(ct);
-        return Results.Ok(quote);
+        return Results.Ok(new QuoteResponse(quote.Id, quote.CheckoutId, quote.Currency, quote.AmountMinor,
+            quote.BaseRate, quote.Margin, quote.Rounding, quote.ExpiresAt));
     }
 
     private static async Task<IResult> BlockAsync(Guid id, BlockCheckoutRequest request, ClaimsPrincipal user,

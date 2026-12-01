@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, labels, money, type Checkout, type Payment, type Quote } from "../lib/demo-api";
+import { ApiError, api, labels, money, type Checkout, type Payment, type Quote, type QuoteResponse } from "../lib/demo-api";
 import { isAwaitingUpdate, usePaymentStatus } from "../lib/use-payment-status";
 
 const statusDetails: Record<string, string> = {
@@ -142,7 +142,7 @@ export default function Home() {
         if (signal.aborted) return;
         setCheckout(active);
       }
-      const latest = await api<Quote>(`/checkouts/${active.id}/quotes`, undefined, { currency }, undefined, signal);
+      const latest = await api<QuoteResponse>(`/checkouts/${active.id}/quotes`, undefined, { currency }, undefined, signal);
       if (!signal.aborted) setQuote(latest);
     });
   }

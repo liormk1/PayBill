@@ -1,6 +1,19 @@
 # PayBill
 
-מסמכי הפרויקט מתחילים ב־[אינדקס SRS 1.0](docs/README.md). משם אפשר להגיע לכללי התשלום, לחוזי השירותים, לסקיצות ולמטריצת הקבלה.
+## מסלול מהיר לבודק
+
+1. הרם את הדמו לפי [הוראות Docker Compose](#פיתוח-מקומי-עם-docker-compose).
+2. הפעל את שלושת נתיבי המטלה דרך ה־Gateway ב־`http://127.0.0.1:5100`. הנתיבים הם `POST /payments`, ‏`GET /payments/{id}` ו־`POST /webhooks/payment-provider`. [דוגמת הרצה](#בדיקת-ליבת-התשלום)
+3. הרץ את ארבעת תרחישי החובה עם הפקודות הבאות. סקריפט ה־Webhook מכסה גם כפילות וסדר וגם timeout אחרי כתיבה מוצלחת. [מיפוי לסעיפי המטלה](docs/verification/acceptance.md)
+
+```powershell
+dotnet test --project tests/PayBill.Domain.Tests/PayBill.Domain.Tests.csproj
+./scripts/smoke-reservation-race.ps1
+./scripts/smoke-reservation-race.ps1 -DifferentKeys
+./scripts/smoke-webhooks.ps1 -VerifyStorage
+```
+
+הרחבות הדמו ותוכנית היעד מתועדות ב־[אינדקס SRS 1.0](docs/README.md).
 
 סדר הבנייה, הגאנט ושערי הקבלה נמצאים ב־[תוכנית המימוש](docs/delivery/implementation-plan.md). הדמו כולל Checkout, ספק וליבה מדומים, ומסוף תפעול עם Audit וחסימת ניסיונות. ראו גם [חלק ב׳](docs/delivery/part-b.md) ו[חלק ג׳](docs/delivery/part-c.md).
 

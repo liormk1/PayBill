@@ -89,6 +89,34 @@ test("core acknowledgement timeout appears in operations audit", async ({ page }
   await expect(page.getByText("ChargeConfirmed", { exact: true })).toBeVisible();
 });
 
+test("operations makes the capped list and first details action visible", async ({ page }) => {
+  const payments = Array.from({ length: 100 }, (_, index) => ({
+    id: String(index),
+    checkoutId: String(index),
+    billId: `BILL-DEMO-0123456789ABCDEF0123456789ABCDE${index % 10}`,
+    status: "ChargedAwaitingCore",
+    amountMinor: 12000,
+    currency: "ILS",
+    method: "card",
+    blocked: true,
+  }));
+  await page.route(/\/api\/paybill\/operations-dashboard(?:\?.*)?$/, route => route.fulfill({
+    json: { payments, summary: { ChargedAwaitingCore: 210 } },
+  }));
+  await page.goto("/operations-console");
+  await page.getByRole("button", { name: "כניסה כמפעיל דמו" }).click();
+  await expect(page.getByRole("status")).toHaveText("הרשימה מציגה עד 100 תוצאות לפי הסינון.");
+  await expect(page.getByRole("row")).toHaveCount(101);
+  const details = page.getByRole("button", { name: "פרטים" }).first();
+  await expect(details).toBeVisible();
+  const fitsHorizontally = await details.evaluate(button => {
+    const bounds = button.getBoundingClientRect();
+    const table = button.closest(".table-wrap")!.getBoundingClientRect();
+    return bounds.left >= Math.max(0, table.left) && bounds.right <= Math.min(window.innerWidth, table.right);
+  });
+  expect(fitsHorizontally).toBe(true);
+});
+
 test("three declines force an instrument change and operator block prevents another attempt", async ({ page }) => {
   const bill = await begin(page);
   for (let attempt = 0; attempt < 3; attempt++) {

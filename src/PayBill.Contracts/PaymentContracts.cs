@@ -17,4 +17,6 @@ public sealed record ProviderEvent(string EventId, Guid AttemptId, string Provid
 
 public sealed record CreateCheckoutRequest(string BillId);
 public sealed record QuoteRequest(string Currency);
+public sealed record QuoteResponse(Guid Id, Guid CheckoutId, string Currency, long AmountMinor,
+    decimal BaseRate, decimal Margin, string Rounding, DateTimeOffset ExpiresAt);
 public sealed record BlockCheckoutRequest(string Reason);

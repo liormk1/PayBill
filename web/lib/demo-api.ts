@@ -2,7 +2,8 @@ import type { components } from "./api/payments.generated";
 
 export type Payment = components["schemas"]["PaymentResponse"];
 export type Checkout = components["schemas"]["CheckoutResumeDetails"];
-export type Quote = { id: string; currency: string; amountMinor: number; baseRate: number; margin: number; rounding: string; expiresAt: string };
+export type Quote = components["schemas"]["QuoteResumeDetails"];
+export type QuoteResponse = components["schemas"]["QuoteResponse"];
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) { super(message); }

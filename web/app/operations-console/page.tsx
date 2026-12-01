@@ -76,14 +76,15 @@ export default function OperationsConsole() {
         <button className="primary" disabled={busy}>סינון</button>
       </form>
       <div className="card table-wrap">
-        <table><thead><tr><th>חשבון</th><th>סטטוס</th><th>סכום</th><th>אמצעי</th><th>Checkout</th></tr></thead>
+        {rows.length >= 100 && <p className="muted" role="status">הרשימה מציגה עד 100 תוצאות לפי הסינון.</p>}
+        <table className="operations-table"><thead><tr><th scope="col">פעולה</th><th scope="col">חשבון</th><th scope="col">סטטוס</th><th scope="col">סכום</th><th scope="col">אמצעי</th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r.id}>
-            <td dir="ltr">{r.billId}</td><td>{labels[r.status]}{r.blocked ? " · חסום" : ""}</td>
-            <td>{money(r.amountMinor, r.currency)}</td><td>{r.method === "card" ? "כרטיס" : "ארנק"}</td>
             <td><button disabled={busy} onClick={() => run(async (t) => {
               setDetail(await api<Detail>(`/operations/checkouts/${r.checkoutId}`, t));
               setReason("");
             })}>פרטים</button></td>
+            <td className="operations-bill" dir="ltr">{r.billId}</td><td>{labels[r.status]}{r.blocked ? " · חסום" : ""}</td>
+            <td>{money(r.amountMinor, r.currency)}</td><td>{r.method === "card" ? "כרטיס" : "ארנק"}</td>
           </tr>)}</tbody></table>
         {!rows.length && <p>אין תשלומים שמתאימים לסינון.</p>}
       </div>

@@ -69,5 +69,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: start; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+@media (max-width: 600px) {
+  .operations-table { font-size: 13px; }
+  .operations-table :is(th, td) { padding: 6px 4px; white-space: normal; }
+  .operations-table .operations-bill { overflow-wrap: anywhere; }
+  .operations-table button { padding-inline: 7px; }
+}
 code, small { overflow-wrap: anywhere; }
 @media (max-width: 480px) { .topbar { gap: 8px; padding-block: 8px; } nav { gap: 9px; } .card { padding: 12px; } .shell { margin-block: 18px; } }

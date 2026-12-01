@@ -306,6 +306,29 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
+                    content: {
+                        "application/json": components["schemas"]["QuoteResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
                     content?: never;
                 };
             };
@@ -377,6 +400,22 @@ export interface components {
         };
         QuoteRequest: {
             currency: string;
+        };
+        QuoteResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            checkoutId: string;
+            currency: string;
+            /** Format: int64 */
+            amountMinor: number | string;
+            /** Format: double */
+            baseRate: number | string;
+            /** Format: double */
+            margin: number | string;
+            rounding: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         QuoteResumeDetails: {
             /** Format: uuid */
