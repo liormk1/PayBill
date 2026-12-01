@@ -1,5 +1,10 @@
 # PayBill
 
+## מסמך האפיון (SRS)
+
+- [מסמך SRS 1.0 המלא — `docs/srs-v1.0.html`](docs/srs-v1.0.html) כולל את הדרישות, תרשימי הארכיטקטורה, סקיצות המסכים ותוכנית האימות. לתצוגה המלאה, פתח את הקובץ בדפדפן מתוך עותק מקומי של המאגר.
+- [אינדקס האפיון ב־Markdown — `docs/README.md`](docs/README.md) נוח לקריאה ישירות ב־GitHub ומקשר למסמכי הדרישות, חוזי ה־API, חוויית המשתמש והבדיקות.
+
 ## מסלול מהיר לבודק
 
 1. הרם את הדמו לפי [הוראות Docker Compose](#פיתוח-מקומי-עם-docker-compose).
@@ -12,8 +17,6 @@ dotnet test --project tests/PayBill.Domain.Tests/PayBill.Domain.Tests.csproj
 ./scripts/smoke-reservation-race.ps1 -DifferentKeys
 ./scripts/smoke-webhooks.ps1 -VerifyStorage
 ```
-
-הרחבות הדמו ותוכנית היעד מתועדות ב־[אינדקס SRS 1.0](docs/README.md).
 
 סדר הבנייה, הגאנט ושערי הקבלה נמצאים ב־[תוכנית המימוש](docs/delivery/implementation-plan.md). הדמו כולל Checkout, ספק וליבה מדומים, ומסוף תפעול עם Audit וחסימת ניסיונות. ראו גם [חלק ב׳](docs/delivery/part-b.md) ו[חלק ג׳](docs/delivery/part-c.md).
 
