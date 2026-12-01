@@ -77,6 +77,8 @@ The Checkout polls the payment status endpoint while it is waiting for the provi
 
 ```powershell
 ./scripts/smoke-payments.ps1 -VerifyProviderLog
+./scripts/smoke-reservation-race.ps1
+./scripts/smoke-reservation-race.ps1 -DifferentKeys
 ./scripts/smoke-webhooks.ps1 -VerifyStorage
 ./scripts/smoke-validation.ps1
 dotnet test --project tests/PayBill.Domain.Tests/PayBill.Domain.Tests.csproj
@@ -86,6 +88,8 @@ npm run --prefix web test:e2e
 ```
 
 Add `-VerifyRestart` to `smoke-payments.ps1` to restart only the local Payments container and verify the existing reservation and payment ID survive.
+
+`smoke-reservation-race.ps1` sends two requests for the same bill through the Gateway. A temporary PostgreSQL trigger gates only a unique synthetic bill. The script waits until PostgreSQL reports both inserts blocked, releases them, and checks one persisted reservation and one demo provider submission across both candidates. With one idempotency key the expected responses are `202` and `200`. With `-DifferentKeys` they are `202` and `409 Bill already reserved`.
 
 Set `PAYBILL_BROWSER_CHANNEL=chrome` to use installed Chrome. Unit tests cover state transitions and currency boundaries. The integration scripts cover reservations, authorization, input validation and signed webhooks. Run `smoke-validation.ps1` against the local Compose stack. It checks invalid requests through the Gateway and confirms payment counts in PostgreSQL. Playwright exercises the same Gateway on desktop and mobile viewports. See the [acceptance matrix](docs/verification/acceptance.md#ac-sec-03).
 
